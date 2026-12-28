@@ -1,0 +1,163 @@
+% Gerado por levantamento/scripts/gerar_requisitos.py — não editar à mão
+Apresentam-se as atas das cinco entrevistas e da reunião de validação. À frente
+de cada ponto indicam-se os requisitos a que deu origem. Os requisitos RD16, RD21
+e RM9 foram retirados na reunião de validação (Ata n.º 6).
+
+\subsection*{Ata n.º 1 — Dra. Helena Faria}
+{\small\setstretch{1.15}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.78\textwidth}@{}}
+    \toprule
+    \textbf{Data e hora} & 14/10/2026, 10h00–11h00\\
+    \textbf{Local} & \nomeclinica{}, Braga\\
+    \textbf{Presentes} & Dra. Helena Faria (diretora clínica); dois elementos do Grupo 9 (nomes a preencher)\\
+    \textbf{Objetivo} & Apresentar o projeto, perceber o funcionamento geral da clínica, os problemas atuais e o que a direção espera do sistema.\\
+    \bottomrule
+\end{tabular}\par
+\begin{itemize}[itemsep=2pt,parsep=0pt]
+  \item A clínica tem treze pessoas: a diretora, quatro veterinários, quatro enfermeiros, três rececionistas e um responsável pelo stock e pelas compras. Funciona com fichas em papel, uma folha de Excel para as marcações e um programa de faturação à parte.
+  \item De cada funcionário guarda o número, o nome, o NIF, o telefone, o email, a data de admissão e se está ativo ou inativo. (RD6)
+  \item Cada funcionário tem uma única função: diretora clínica, veterinário, enfermeiro, rececionista ou responsável de stock. (RD7)
+  \item Dos veterinários precisa ainda do número da cédula profissional da Ordem dos Médicos Veterinários, que é único, e da especialidade. (RD8)
+  \item As oito jaulas de internamento estão numeradas e são de quatro tipos: pequena, média, grande e isolamento. (RD20)
+  \item Cada serviço tem um código, uma designação e um preço fixo: consulta de rotina, consulta de urgência, consulta de controlo, vacinação, desparasitação, análises, cirurgia e dia de internamento. (RD22)
+  \item Os veterinários e os enfermeiros trabalham por turnos, segundo uma escala que a diretora organiza todos os meses. Cada turno tem um funcionário escalado e a data e hora de início e de fim. (RD30, RD38)
+  \item O mesmo funcionário não pode ficar com dois turnos sobrepostos. (RD38)
+  \item Hoje, para saber que veterinários e enfermeiros estão de serviço num determinado momento, é preciso telefonar para a clínica. Quer ver isso no sistema. (RM17)
+  \item Quer que cada função possa inserir e atualizar no sistema a informação da sua área, em vez de usar papel e Excel: tutores, animais, espécies, raças, funcionários, turnos, marcações, consultas, prescrições, cirurgias, vacinações, jaulas, internamentos, medicamentos, lotes, fornecedores, serviços, faturas e pagamentos. (RM1)
+  \item Quer uma lista das faturas por pagar ou parcialmente pagas, com o valor em dívida e o contacto do tutor. (RM10)
+  \item Para gerir a clínica precisa do total faturado por mês e por serviço em cada ano, do número de consultas de cada veterinário por mês, dos cinco medicamentos mais prescritos num período e dos dez tutores com maior valor faturado no ano. (RM11, RM12, RM13, RM15)
+  \item Só os veterinários podem registar consultas, diagnósticos, prescrições, cirurgias e internamentos. (RC1)
+  \item Os enfermeiros registam as vacinações e consultam o histórico clínico, as cirurgias e os internamentos, mas não alteram consultas, diagnósticos nem prescrições. (RC8)
+  \item A receção gere tutores, animais, marcações, faturas e pagamentos, mas não pode alterar dados clínicos. As alergias e o peso dos animais só podem ser alterados pelos veterinários. (RC3)
+  \item O responsável de stock gere medicamentos, lotes e fornecedores. Por confidencialidade, não pode ver dados clínicos nem dados dos tutores. (RC4)
+  \item A diretora quer poder consultar toda a informação e ser a única a gerir funcionários, serviços, jaulas, espécies, raças e a escala de turnos. É também ela que define todos os preços, incluindo o preço de venda dos medicamentos. (RC5)
+  \item Uma fatura emitida nunca pode ser apagada, só anulada. (RC6)
+  \item Os animais falecidos ou transferidos e os funcionários inativos não devem ser apagados, para não se perder o histórico. (RC7)
+  \item Não se devem criar marcações para animais que já não estão ativos. (RD9)
+  \item Quando uma consulta termina, o diagnóstico, as prescrições, a saída do stock e a fatura devem ficar registados de uma só vez, ou então nada fica registado. Hoje é frequente uma destas partes ficar esquecida. (RM18)
+  \item Os salários e a contabilidade ficam fora do sistema, porque são tratados por um gabinete de contabilidade externo, com software próprio.
+\end{itemize}
+\textbf{Próximos passos:} Entrevistar um representante de cada função. Pedir a cada um exemplos dos documentos que usa.\par}
+
+\subsection*{Ata n.º 2 — Sara Pinto}
+{\small\setstretch{1.15}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.78\textwidth}@{}}
+    \toprule
+    \textbf{Data e hora} & 21/10/2026, 09h30–10h15\\
+    \textbf{Local} & \nomeclinica{}, Braga\\
+    \textbf{Presentes} & Sara Pinto (rececionista); dois elementos do Grupo 9 (nomes a preencher)\\
+    \textbf{Objetivo} & Perceber o atendimento: registo de tutores e animais, marcações, faturação e pagamentos.\\
+    \bottomrule
+\end{tabular}\par
+\begin{itemize}[itemsep=2pt,parsep=0pt]
+  \item Na primeira visita preenche-se a ficha de inscrição do tutor, com número de cliente, nome, NIF, morada (rua, código postal e localidade), email, se tiver, e telefone. Muitos tutores deixam mais do que um telefone. (RD1)
+  \item Já houve dois registos para o mesmo tutor. Para isso não voltar a acontecer, o NIF tem de ser único. (RD1)
+  \item Um tutor pode ter vários animais, mas cada animal fica registado em nome de um só tutor, que é o responsável por ele. (RD2)
+  \item Cada marcação tem um número, a data e a hora, a duração prevista em minutos, o motivo, o animal e o veterinário. Pode estar marcada, realizada, cancelada ou ficar como falta, se o tutor não aparecer. (RD9)
+  \item O mesmo veterinário não pode ter duas marcações em horários sobrepostos, nem uma marcação à hora de uma cirurgia em que participe. (RD39)
+  \item As faltas não são contabilizadas e gostava de saber que percentagem das marcações representam em cada mês. (RM14)
+  \item Precisa de ver a agenda de cada veterinário num determinado dia, com a hora, a duração, o animal, o tutor e o motivo de cada marcação, e também as cirurgias e o turno, para indicar logo os horários livres. (RM3)
+  \item Cada fatura tem um número sequencial, a data, o tutor e o valor total. Pode estar emitida, parcialmente paga, paga ou anulada. (RD23)
+  \item Quando a fatura resulta de uma consulta, é preciso saber qual foi a consulta. (RD23)
+  \item A fatura tem uma linha por cada serviço ou medicamento, com a quantidade, o preço unitário e a taxa de IVA. (RD24)
+  \item Os tutores pagam por multibanco, MB Way ou numerário, e às vezes em vários pagamentos. De cada pagamento regista-se a data, o valor e o método. (RD25)
+  \item A soma dos pagamentos não pode passar o total da fatura, e o estado da fatura tem de mudar conforme o que já foi pago. (RD35)
+\end{itemize}
+\textbf{Próximos passos:} Entregar à equipa um exemplo de ficha de inscrição, de fatura e da folha de marcações.\par}
+
+\subsection*{Ata n.º 3 — Dr. Rui Costa}
+{\small\setstretch{1.15}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.78\textwidth}@{}}
+    \toprule
+    \textbf{Data e hora} & 21/10/2026, 14h00–15h00\\
+    \textbf{Local} & \nomeclinica{}, Braga\\
+    \textbf{Presentes} & Dr. Rui Costa (veterinário); dois elementos do Grupo 9 (nomes a preencher)\\
+    \textbf{Objetivo} & Perceber o trabalho clínico: consultas, diagnósticos, prescrições, vacinas, cirurgias e internamentos.\\
+    \bottomrule
+\end{tabular}\par
+\begin{itemize}[itemsep=2pt,parsep=0pt]
+  \item A ficha de cada animal tem um número, o nome, a data de nascimento, o sexo, o peso atual, o número de microchip e as alergias conhecidas. Indica também se o animal está ativo, se faleceu ou se foi transferido para outra clínica. (RD3)
+  \item O número de microchip é único, mas nem todos os animais têm microchip. (RD3)
+  \item Cada animal tem uma raça e cada raça é de uma única espécie. Quando a raça não é conhecida, escreve-se «Sem raça definida». (RD4)
+  \item Além de cães e gatos, atendem coelhos, aves e répteis. As espécies e as raças deviam vir de uma lista com um identificador e uma designação, porque hoje a mesma raça aparece escrita de várias maneiras. (RD5)
+  \item Cada consulta tem um número, a data e a hora, o tipo (rotina, urgência ou controlo), o peso, a temperatura, as observações e o diagnóstico. (RD10)
+  \item As análises e as desparasitações feitas são escritas nas observações da consulta. (RD10)
+  \item Uma consulta é de um só animal e é feita por um só veterinário. Normalmente resulta de uma marcação, mas as urgências chegam sem marcação. (RD11)
+  \item Numa consulta pode prescrever vários medicamentos, cada um com a dose, a frequência e a duração do tratamento em dias. Quando é a farmácia da clínica a dispensar o medicamento, regista-se também a quantidade e o lote. (RD12)
+  \item Cada vacina tem um intervalo de reforço em dias, por exemplo 365 para a antirrábica. (RD17)
+  \item Cada cirurgia tem um número, a data e hora marcadas, a duração prevista em minutos, o tipo (por exemplo, esterilização ou tecidos moles), uma descrição, o tipo de anestesia e observações. É de um só animal e pode estar marcada, realizada ou cancelada. (RD26)
+  \item Cada cirurgia tem um único veterinário responsável, que pode ser ajudado por outros veterinários e por enfermeiros. Regista-se a função de cada participante, por exemplo anestesista ou assistente. (RD27, RD37)
+  \item Em cada cirurgia é preciso registar os medicamentos usados, com o lote e a quantidade de cada um. (RD28)
+  \item Muitas vezes, depois de uma cirurgia o animal fica internado a recuperar. (RD29)
+  \item Só há uma sala de cirurgia, marcada num caderno, e já houve marcações sobrepostas. Isso não pode acontecer. (RD36)
+  \item Precisa de uma lista das cirurgias marcadas para cada dia, com o animal, o veterinário responsável e a equipa. (RM16)
+  \item Cada internamento tem um número, a data e hora de entrada, a data e hora de alta, o motivo, o animal, a jaula e o veterinário responsável. (RD19)
+  \item Uma jaula só pode ter um animal internado de cada vez, e a alta nunca pode ser anterior à entrada. (RD34)
+  \item Quando decide internar um animal, precisa de saber que jaulas estão livres do tipo adequado. (RM6)
+  \item O mais importante para ele é ver o histórico completo de um animal num só sítio e por ordem de data, sobretudo nas urgências: consultas com diagnóstico, prescrições, cirurgias, vacinações e internamentos. (RM2)
+\end{itemize}
+\textbf{Próximos passos:} Entregar à equipa um exemplo de ficha clínica e do caderno da sala de cirurgia.\par}
+
+\subsection*{Ata n.º 4 — Enf.ª Marta Lopes}
+{\small\setstretch{1.15}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.78\textwidth}@{}}
+    \toprule
+    \textbf{Data e hora} & 22/10/2026, 10h00–10h45\\
+    \textbf{Local} & \nomeclinica{}, Braga\\
+    \textbf{Presentes} & Enf.ª Marta Lopes (enfermeira); dois elementos do Grupo 9 (nomes a preencher)\\
+    \textbf{Objetivo} & Perceber a vacinação, o acompanhamento dos animais internados, a participação nas cirurgias e os turnos.\\
+    \bottomrule
+\end{tabular}\par
+\begin{itemize}[itemsep=2pt,parsep=0pt]
+  \item As vacinas só podem ser administradas por veterinários ou enfermeiros. (RC2)
+  \item De cada vacinação regista-se a data, o animal, a vacina, o lote, quem a administrou e a data prevista para a próxima dose. (RD18)
+  \item A data da próxima dose conta-se a partir do intervalo de reforço da vacina. Hoje é calculada à mão e gostava que fosse o sistema a calculá-la. (RD33)
+  \item A próxima dose só fica escrita no boletim, que vai com o tutor. A clínica não sabe que animais têm vacinas em atraso e precisa dessa lista, com o contacto do tutor, para o poder avisar. Quer ver também as doses previstas para os próximos 30 dias, para avisar a tempo. (RM4)
+  \item Precisa de uma lista dos animais internados no momento, com a jaula, a data de entrada e o veterinário responsável. (RM5)
+  \item Gostava de registar no sistema o acompanhamento de cada animal internado (hora, quem o fez e observações). (RD21)
+  \item Os enfermeiros participam nas cirurgias, por exemplo como anestesistas ou assistentes, e essa função deve ficar registada. (RD27)
+  \item Precisa de saber que veterinário está de serviço, sobretudo nas urgências, e as trocas de turno nem sempre ficam escritas na escala. (RM17)
+\end{itemize}
+\textbf{Próximos passos:} Entregar à equipa um exemplo de boletim de vacinas e da escala de turnos.\par}
+
+\subsection*{Ata n.º 5 — Paulo Mendes}
+{\small\setstretch{1.15}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.78\textwidth}@{}}
+    \toprule
+    \textbf{Data e hora} & 22/10/2026, 15h00–15h45\\
+    \textbf{Local} & \nomeclinica{}, Braga\\
+    \textbf{Presentes} & Paulo Mendes (responsável de stock); dois elementos do Grupo 9 (nomes a preencher)\\
+    \textbf{Objetivo} & Perceber a gestão de medicamentos, vacinas, lotes, fornecedores e encomendas.\\
+    \bottomrule
+\end{tabular}\par
+\begin{itemize}[itemsep=2pt,parsep=0pt]
+  \item Cada medicamento tem um código, o nome comercial, a substância ativa, a forma (comprimido, injetável, suspensão, etc.), o preço de venda e um stock mínimo. As vacinas são tratadas como medicamentos, mas é preciso distingui-las pelo tipo. (RD13)
+  \item O stock é controlado por lote. De cada lote regista-se o número, o medicamento, a data de validade, a data de receção e a quantidade disponível. (RD14)
+  \item De cada fornecedor guarda o código, o nome, o NIF, o telefone e o email. O mesmo medicamento pode vir de vários fornecedores. (RD15)
+  \item Gostava de registar também as encomendas a fornecedores e de ver as que estão pendentes. (RD16, RM9)
+  \item Precisa de saber que medicamentos têm o stock total abaixo do stock mínimo. (RM7)
+  \item Precisa de saber que lotes expiram nos próximos 30 dias e que quantidade têm. (RM8)
+  \item Já aconteceu usar-se um lote com a validade ultrapassada, o que não pode ser permitido. (RD32)
+  \item Sempre que se dispensa uma prescrição ou se administra uma vacina, a quantidade do lote usado devia baixar logo. A quantidade de um lote nunca pode ser negativa. (RD31)
+  \item Pediu para ver as prescrições de cada tutor, para prever o consumo de medicamentos.
+\end{itemize}
+\textbf{Próximos passos:} Entregar à equipa a lista de fornecedores e de medicamentos.\par}
+
+\subsection*{Ata n.º 6 — Reunião de validação}
+{\small\setstretch{1.15}
+\begin{tabular}{@{}p{0.16\textwidth}p{0.78\textwidth}@{}}
+    \toprule
+    \textbf{Data e hora} & 04/11/2026, 10h00–11h00\\
+    \textbf{Local} & \nomeclinica{}, Braga\\
+    \textbf{Presentes} & Dra. Helena Faria; Sara Pinto; Dr. Rui Costa; Enf.ª Marta Lopes; Paulo Mendes; Grupo 9\\
+    \textbf{Objetivo} & Validar a lista de requisitos e corrigir as anomalias encontradas.\\
+    \bottomrule
+\end{tabular}\par
+\begin{itemize}[itemsep=2pt,parsep=0pt]
+  \item O responsável de stock notou que faltava baixar o stock dos medicamentos usados nas cirurgias. A regra passa a incluí-los. (RD31)
+  \item O veterinário lembrou que a data de nascimento pode ser só aproximada, como nos animais adotados. (RD3)
+  \item A diretora clínica também dá consultas e faz cirurgias. Passa a ser registada como veterinária, com acessos próprios de gestão. (RD7, RC5)
+  \item O responsável de stock não pode ver as prescrições por tutor. Em vez disso, pode ver a lista dos medicamentos mais prescritos, sem identificar os tutores. (RC4, RM13)
+  \item As encomendas e os registos de acompanhamento dos internados não são essenciais e são retirados, por decisão da diretora. Em vez das encomendas, cada lote passa a indicar o fornecedor que o entregou. (RD14)
+\end{itemize}
+\textbf{Próximos passos:} Enviar a versão final dos requisitos à diretora clínica, para aprovação a 06/11/2026.\par}

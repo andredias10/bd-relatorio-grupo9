@@ -14,20 +14,26 @@
   ],
   "latex-workshop.latex.recipes": [
     {
-      "name": "XeLaTeX + biber (relatório)",
-      "tools": ["xelatex", "biber", "xelatex", "xelatex"]
+      "name": "XeLaTeX rápido (1 passagem, ~5 s)",
+      "tools": ["xelatex"]
     },
     {
-      "name": "XeLaTeX rápido (sem bibliografia)",
-      "tools": ["xelatex"]
+      "name": "XeLaTeX + biber completo (índice e bibliografia, ~20 s)",
+      "tools": ["xelatex", "biber", "xelatex", "xelatex"]
     }
   ],
   "latex-workshop.latex.recipe.default": "first",
   "latex-workshop.latex.rootFile.doNotPrompt": true,
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.view.pdf.viewer": "tab",
-  "latex-workshop.latex.autoClean.run": "onBuilt",
+  "latex-workshop.latex.autoClean.run": "never",
   "latex-workshop.latex.clean.fileTypes": ["*.aux", "*.bbl", "*.bcf", "*.blg", "*.fdb_latexmk", "*.fls", "*.log", "*.out", "*.run.xml", "*.toc", "*.lof", "*.lot", "*.xdv"],
+  "files.exclude": {
+    "**/*.aux": true, "**/*.bbl": true, "**/*.bcf": true, "**/*.blg": true,
+    "**/*.log": true, "**/*.out": true, "**/*.run.xml": true, "**/*.toc": true,
+    "**/*.lof": true, "**/*.lot": true, "**/*.xdv": true, "**/*.fls": true,
+    "**/*.fdb_latexmk": true, "**/*.synctex.gz": true
+  },
   "files.encoding": "utf8",
   "editor.wordWrap": "on"
 }

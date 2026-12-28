@@ -1,0 +1,32 @@
+% Gerado por levantamento/scripts/gerar_requisitos.py — não editar à mão
+{\small\setstretch{1.15}
+\begin{longtable}{p{0.055\textwidth}p{0.055\textwidth}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}}
+\caption{Requisitos de manipulação.}\label{tab:req-rm}\\
+    \toprule
+    \textbf{N.º} & \textbf{Data} & \textbf{Descrição} & \textbf{Vista} & \textbf{Fonte}\\
+    \midrule
+\endfirsthead
+    \toprule
+    \textbf{N.º} & \textbf{Data} & \textbf{Descrição} & \textbf{Vista} & \textbf{Fonte}\\
+    \midrule
+\endhead
+    \bottomrule
+\endfoot
+    RM1 & 14/10 & Deverá ser possível inserir e atualizar tutores, animais, espécies, raças, funcionários, turnos, marcações, consultas, prescrições, cirurgias, vacinações, jaulas, internamentos, medicamentos, lotes, fornecedores, serviços, faturas e pagamentos. & Todas & Ata 1\\
+    RM2 & 21/10 & Apresentar o histórico clínico completo de um animal (consultas com diagnóstico, prescrições, cirurgias, vacinações e internamentos), ordenado por data. & Consultas & Ata 3, inquérito (P7, P9)\\
+    RM3 & 21/10 & Listar a agenda de um veterinário para um determinado dia, com as marcações (hora, duração, animal, tutor e motivo), as cirurgias e o turno, para se saberem os horários livres. & Consultas & Ata 2, inquérito (P6, P9)\\
+    RM4 & 22/10 & Listar os animais com vacinas em atraso (data da próxima dose ultrapassada sem nova vacinação) ou com a próxima dose prevista para os próximos 30 dias, com o contacto do tutor. & Vacinação & Ata 4, inquérito (P4, P5)\\
+    RM5 & 22/10 & Listar os animais atualmente internados, com a jaula de internamento, a data de entrada e o veterinário responsável. & Internamento & Ata 4\\
+    RM6 & 21/10 & Listar as jaulas de internamento livres de um determinado tipo. & Internamento & Ata 3\\
+    RM7 & 22/10 & Listar os medicamentos cujo stock total está abaixo do stock mínimo. & Stock & Ata 5, inquérito (P9)\\
+    RM8 & 22/10 & Listar os lotes que expiram nos próximos 30 dias e a respetiva quantidade. & Stock & Ata 5\\
+    RM10 & 14/10 & Listar as faturas por pagar ou parcialmente pagas, com o valor em dívida e o contacto do tutor. & Faturação & Ata 1\\
+    RM11 & 14/10 & Calcular o total faturado por mês e por serviço num determinado ano. & Gestão & Ata 1\\
+    RM12 & 14/10 & Determinar o número de consultas realizadas por cada veterinário num determinado mês. & Gestão & Ata 1\\
+    RM13 & 14/10 & Listar o top 5 dos medicamentos mais prescritos num determinado período. & Gestão & Ata 1, Ata 6\\
+    RM14 & 21/10 & Calcular a percentagem de faltas às marcações em cada mês. & Consultas & Ata 2\\
+    RM15 & 14/10 & Listar o top 10 dos tutores com maior valor faturado num determinado ano. & Gestão & Ata 1\\
+    RM16 & 21/10 & Listar as cirurgias marcadas para um determinado dia, com o animal, o veterinário responsável e a equipa. & Cirurgias & Ata 3\\
+    RM17 & 14/10 & Indicar que veterinários e enfermeiros estão de serviço num determinado momento. & Gestão & Ata 1, Ata 4\\
+    RM18 & 14/10 & Fechar uma consulta (registar diagnóstico e prescrições, atualizar stock e gerar a fatura) é uma operação única: ou fica tudo registado, ou nada. & Consultas & Ata 1\\
+\end{longtable}}

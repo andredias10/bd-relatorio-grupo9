@@ -1,0 +1,52 @@
+% Gerado por levantamento/scripts/gerar_requisitos.py — não editar à mão
+{\small\setstretch{1.15}
+\begin{longtable}{p{0.055\textwidth}p{0.055\textwidth}p{0.47\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}>{\raggedright\arraybackslash}p{0.14\textwidth}}
+\caption{Requisitos de descrição.}\label{tab:req-rd}\\
+    \toprule
+    \textbf{N.º} & \textbf{Data} & \textbf{Descrição} & \textbf{Vista} & \textbf{Fonte}\\
+    \midrule
+\endfirsthead
+    \toprule
+    \textbf{N.º} & \textbf{Data} & \textbf{Descrição} & \textbf{Vista} & \textbf{Fonte}\\
+    \midrule
+\endhead
+    \bottomrule
+\endfoot
+    RD1 & 21/10 & Cada tutor deverá ser identificado por um número único, nome, NIF (único), morada (rua, código postal e localidade), email (opcional) e um ou mais telefones. & Clientes e animais & Ata 2, ficha de inscrição\\
+    RD2 & 21/10 & Um tutor pode ter vários animais registados na clínica; cada animal tem um e um só tutor responsável. & Clientes e animais & Ata 2\\
+    RD3 & 21/10 & Cada animal deverá ser caracterizado por um número único, nome, data de nascimento (pode ser aproximada), sexo, peso atual, número de microchip (único, quando existir), alergias conhecidas e estado (ativo, falecido ou transferido). & Clientes e animais & Ata 3, Ata 6, ficha clínica\\
+    RD4 & 21/10 & Cada animal pertence a uma raça e cada raça pertence a uma única espécie; quando a raça não é conhecida, regista-se «Sem raça definida». & Clientes e animais & Ata 3\\
+    RD5 & 21/10 & Para cada espécie e para cada raça regista-se um identificador e a sua designação (ex.: cão, gato, coelho, ave, réptil). & Clientes e animais & Ata 3\\
+    RD6 & 14/10 & Cada funcionário deverá ser identificado por um número único, nome, NIF, telefone, email, data de admissão e estado (ativo ou inativo). & Gestão & Ata 1\\
+    RD7 & 14/10 & Cada funcionário desempenha uma única função: veterinário, enfermeiro, rececionista ou responsável de stock; a diretora clínica é um dos veterinários. & Gestão & Ata 1, Ata 6\\
+    RD8 & 14/10 & Para os veterinários regista-se ainda o número de cédula profissional da Ordem dos Médicos Veterinários (único) e a especialidade. & Gestão & Ata 1\\
+    RD9 & 14/10 & Cada marcação deverá ter um número único, data e hora, duração prevista (em minutos), motivo e estado (marcada, realizada, cancelada ou falta), e está associada a um animal e a um veterinário; não se podem criar marcações para animais que não estejam ativos. & Consultas & Ata 1, Ata 2, folha de marcações\\
+    RD10 & 21/10 & Cada consulta deverá ter um número único, data e hora, tipo (rotina, urgência ou controlo), peso e temperatura registados, observações (incluindo as análises e desparasitações feitas) e diagnóstico. & Consultas & Ata 3, ficha clínica\\
+    RD11 & 21/10 & Uma consulta diz respeito a um único animal e é realizada por um único veterinário; pode resultar de uma marcação (as urgências não têm marcação). & Consultas & Ata 3\\
+    RD12 & 21/10 & Numa consulta podem ser prescritos vários medicamentos; para cada prescrição regista-se a dose, a frequência, a duração do tratamento (em dias) e, quando o medicamento é dispensado pela farmácia da clínica, a quantidade e o lote. & Consultas & Ata 3\\
+    RD13 & 22/10 & Cada medicamento deverá ter um código único, nome comercial, substância ativa, forma (comprimido, injetável, suspensão, etc.), tipo (medicamento ou vacina), preço de venda e stock mínimo. & Stock & Ata 5\\
+    RD14 & 22/10 & O stock é gerido por lotes: cada lote tem um número, data de validade, data de receção e quantidade disponível, pertence a um único medicamento e é entregue por um único fornecedor. & Stock & Ata 5, Ata 6\\
+    RD15 & 22/10 & Cada fornecedor deverá ter um código único, nome, NIF, telefone e email; um medicamento pode ser fornecido por vários fornecedores. & Stock & Ata 5\\
+    RD17 & 21/10 & Para cada vacina regista-se o intervalo de reforço em dias (ex.: 365 para a antirrábica). & Vacinação & Ata 3\\
+    RD18 & 22/10 & Cada vacinação regista a data, o animal, a vacina e o lote utilizados, o funcionário que a administrou e a data prevista para a próxima dose. & Vacinação & Ata 4, boletim de vacinas, inquérito (P4, P5)\\
+    RD19 & 21/10 & Cada internamento tem um número único, data e hora de entrada, data e hora de alta, motivo, o animal internado, a jaula de internamento ocupada e o veterinário responsável. & Internamento & Ata 3\\
+    RD20 & 14/10 & Cada jaula de internamento tem um número e um tipo (pequena, média, grande ou isolamento). & Internamento & Ata 1\\
+    RD22 & 14/10 & Cada serviço prestado pela clínica tem um código, designação e preço (ex.: consulta de rotina, consulta de urgência, consulta de controlo, vacinação, desparasitação, análises, cirurgia, dia de internamento). & Faturação & Ata 1\\
+    RD23 & 21/10 & Cada fatura tem um número único e sequencial, data, o tutor a quem é emitida, estado (emitida, paga, parcialmente paga ou anulada) e valor total; quando resulta de uma consulta, indica também essa consulta. & Faturação & Ata 2, fatura\\
+    RD24 & 21/10 & Uma fatura tem uma ou mais linhas; cada linha refere um serviço ou um medicamento, com quantidade, preço unitário e taxa de IVA. & Faturação & Ata 2, fatura, inquérito (P8)\\
+    RD25 & 21/10 & Cada pagamento tem data, valor e método (multibanco, MB Way ou numerário); uma fatura pode ser paga em vários pagamentos. & Faturação & Ata 2, inquérito (P10)\\
+    RD26 & 21/10 & Cada cirurgia tem um número único, data e hora marcadas, duração prevista (em minutos), tipo (ex.: esterilização, tecidos moles), descrição, tipo de anestesia, estado (marcada, realizada ou cancelada) e observações, e diz respeito a um único animal. & Cirurgias & Ata 3, caderno da sala de cirurgia\\
+    RD27 & 21/10 & Cada cirurgia tem um único veterinário responsável e pode contar com a participação de outros veterinários e enfermeiros; para cada participante regista-se a função que desempenhou (ex.: anestesista, assistente). & Cirurgias & Ata 3, Ata 4\\
+    RD28 & 21/10 & Em cada cirurgia registam-se os medicamentos usados, com o lote e a quantidade de cada um. & Cirurgias & Ata 3\\
+    RD29 & 21/10 & Uma cirurgia pode dar origem a um internamento pós-operatório. & Cirurgias & Ata 3\\
+    RD30 & 14/10 & Cada turno tem data e hora de início, data e hora de fim e o funcionário escalado; a escala é organizada todos os meses pela diretora clínica. & Gestão & Ata 1, escala de turnos\\
+    RD31 & 22/10 & Cada prescrição dispensada, vacinação administrada ou medicamento usado numa cirurgia diminui a quantidade do lote usado; a quantidade de um lote nunca pode ser negativa. & Stock & Ata 5, Ata 6\\
+    RD32 & 22/10 & Não é permitido usar um lote com a data de validade ultrapassada. & Stock & Ata 5\\
+    RD33 & 22/10 & Ao registar uma vacinação, a data da próxima dose é calculada a partir do intervalo de reforço da vacina. & Vacinação & Ata 4\\
+    RD34 & 21/10 & Uma jaula de internamento não pode ter mais do que um internamento ativo; a data de alta não pode ser anterior à data de entrada. & Internamento & Ata 3\\
+    RD35 & 21/10 & A soma dos pagamentos de uma fatura não pode exceder o seu total; o estado da fatura é atualizado conforme os pagamentos. & Faturação & Ata 2\\
+    RD36 & 21/10 & A sala de cirurgia não pode ter duas cirurgias marcadas em horários sobrepostos. & Cirurgias & Ata 3\\
+    RD37 & 21/10 & O responsável de uma cirurgia tem de ser veterinário; só veterinários e enfermeiros podem participar em cirurgias. & Cirurgias & Ata 3\\
+    RD38 & 14/10 & Só veterinários e enfermeiros têm turnos, e um funcionário não pode ter dois turnos sobrepostos. & Gestão & Ata 1\\
+    RD39 & 21/10 & Um veterinário não pode ter duas marcações em horários sobrepostos, nem uma marcação sobreposta a uma cirurgia em que participe. & Consultas & Ata 2, inquérito (P9)\\
+\end{longtable}}

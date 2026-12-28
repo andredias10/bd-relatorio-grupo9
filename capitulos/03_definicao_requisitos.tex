@@ -5,36 +5,283 @@
 \label{cap:requisitos}
 
 \section{Método de Levantamento de Requisitos}
-\begin{instrucoes}
-[Identificação, justificação e caracterização das diversas formas de
-levantamento de requisitos adotadas, expondo os seus diversos intervenientes.
-Referir e incluir eventual documentação utilizada ou recolhida -- atas de
-reuniões, documentos de processos de trabalho, etc.]
-\end{instrucoes}
+
+Depois de definidos os objetivos do sistema, a equipa precisava de saber, com
+detalhe, que informação a clínica usa no dia a dia, que regras tem de cumprir
+e que consultas cada pessoa precisa de fazer. Para isso, foram usadas três
+técnicas de levantamento de requisitos, das propostas por
+\textcite{connolly2015}: entrevistas ao pessoal da clínica, análise dos
+documentos que a clínica usa atualmente e um inquérito aos tutores. Cada
+técnica ajuda a ver o problema de um lado diferente: as entrevistas mostram
+como cada função trabalha, os documentos mostram que dados existem de facto e
+o inquérito mostra o ponto de vista de quem usa os serviços da clínica.
+
+\textbf{Entrevistas.} Foram feitas cinco entrevistas semiestruturadas, uma a
+cada representante das funções da clínica apresentadas na
+Tabela~\ref{tab:pessoal}. A primeira foi a reunião inicial com a diretora
+clínica, referida na Secção~2.2. Na semana seguinte, a equipa
+entrevistou as restantes funções, que
+permitiram confirmar e detalhar os
+problemas expostos nessa reunião, do ponto de vista de cada uma.
+
+Todas as entrevistas foram feitas na própria clínica, num dos consultórios,
+fora das horas de maior movimento, e duraram entre 45 minutos e uma hora. Em
+cada uma estiveram dois elementos do grupo: um conduzia a conversa e o outro
+tomava notas. Para cada entrevista foi preparado um guião próprio, adaptado à
+função do entrevistado, a partir das seguintes perguntas de base:
+
+\begin{enumerate}
+  \item Que tarefas faz no dia a dia e que informação usa em cada uma?
+  \item Onde está hoje essa informação (papel, Excel, programa de faturação) e
+        que problemas isso causa?
+  \item Que informação precisa de consultar com frequência? Que listagens
+        gostaria de ter?
+  \item Que regras têm de ser sempre cumpridas? Quem pode ver ou alterar cada
+        tipo de informação?
+  \item Pode mostrar-nos exemplos dos documentos que usa?
+\end{enumerate}
+
+De cada entrevista foi feita uma ata, que foi depois enviada ao entrevistado
+para confirmar se o que tinha sido dito estava bem registado. As atas
+completas encontram-se no Anexo~A, com os requisitos indicados à frente de
+cada ponto. A Tabela~\ref{tab:entrevistas} resume as
+entrevistas, os principais temas abordados em cada uma e os requisitos que
+delas resultaram.
+
+\begin{table}[H]
+  \centering
+  \caption{Entrevistas de levantamento de requisitos.}
+  \label{tab:entrevistas}
+  \small
+  \begin{tabular}{p{0.04\textwidth}p{0.19\textwidth}p{0.09\textwidth}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.24\textwidth}}
+    \toprule
+    \textbf{Ata} & \textbf{Entrevistado} & \textbf{Data} & \textbf{Temas principais} & \textbf{Requisitos}\\
+    \midrule
+    1 & Dra.~Helena Faria (diretora clínica) & 14/10 & Funcionamento geral, funcionários, serviços e preços, escala de turnos, relatórios, acessos & RD6--9, RD20, RD22, RD30, RD38, RM1, RM10--13, RM15, RM17, RM18, RC1, RC3--8\\
+    2 & Sara Pinto (rececionista) & 21/10 & Registo de tutores e animais, marcações, faturas e pagamentos & RD1, RD2, RD9, RD23--25, RD35, RD39, RM3, RM14\\
+    3 & Dr.~Rui Costa (veterinário) & 21/10 & Consultas, prescrições, vacinas, cirurgias, internamento & RD3--5, RD10--12, RD17, RD19, RD26--29, RD34, RD36, RD37, RM2, RM6, RM16\\
+    4 & Enf.ª Marta Lopes (enfermeira) & 22/10 & Vacinação, acompanhamento dos internados, cirurgias, turnos & RD18, RD27, RD33, RM4, RM5, RM17, RC2\\
+    5 & Paulo Mendes (responsável de stock) & 22/10 & Medicamentos, lotes e validades, fornecedores e encomendas & RD13--15, RD31, RD32, RM7, RM8\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A título de exemplo, apresenta-se um excerto da síntese da entrevista ao
+Dr.~Rui Costa (Ata~3), com os requisitos a que cada ponto deu origem:
+
+\begin{quote}
+\itshape
+A ficha de cada animal tem um número, o nome, a data de nascimento, o sexo, o peso atual, o número de microchip e as alergias conhecidas. Indica também se o animal está ativo, se faleceu ou se foi transferido para outra clínica. (RD3)
+
+Uma consulta é de um só animal e é feita por um só veterinário. Normalmente resulta de uma marcação, mas as urgências chegam sem marcação. (RD11)
+
+Cada cirurgia tem um único veterinário responsável, que pode ser ajudado por outros veterinários e por enfermeiros. Regista-se a função de cada participante, por exemplo anestesista ou assistente. (RD27, RD37)
+
+Em cada cirurgia é preciso registar os medicamentos usados, com o lote e a quantidade de cada um. (RD28)
+
+Só há uma sala de cirurgia, marcada num caderno, e já houve marcações sobrepostas. Isso não pode acontecer. (RD36)
+
+O mais importante para ele é ver o histórico completo de um animal num só sítio e por ordem de data, sobretudo nas urgências: consultas com diagnóstico, prescrições, cirurgias, vacinações e internamentos. (RM2)
+\end{quote}
+
+\textbf{Análise de documentos.} Nas entrevistas, a equipa pediu exemplos dos
+documentos que a clínica usa atualmente, que foram entregues nos dias
+seguintes: a ficha clínica em papel
+de um animal, o boletim de vacinas, uma fatura, a ficha de inscrição de um
+tutor, a folha de Excel das marcações, a escala de turnos e o caderno de
+marcações da sala de cirurgia. A análise destes documentos permitiu
+identificar os dados que já são registados e também os que faltam. Por
+exemplo, a fatura mostrou que cada linha tem a quantidade, o preço unitário e
+a taxa de IVA (RD24), e a ficha de inscrição mostrou que muitos tutores
+deixam mais do que um telefone (RD1). Pelo contrário, a data do próximo
+reforço só aparece no boletim de vacinas, que fica com o tutor, e não em
+nenhum registo da clínica (RD18).
+
+\textbf{Inquérito aos tutores.} Para conhecer também a opinião de quem usa os
+serviços da clínica, foi feito um inquérito aos tutores no Google Forms. O
+link foi enviado por email aos tutores com email registado e, para chegar
+também aos restantes, foi afixado na receção um cartaz com um código QR para
+o inquérito. O inquérito esteve aberto entre 19 e 30 de outubro de 2026 e
+foram recolhidas 90 respostas. Era anónimo e tinha dez perguntas, quase todas
+de escolha (Tabela~\ref{tab:inquerito}), para ser respondido em poucos
+minutos. O questionário e os resultados completos encontram-se no Anexo~B.
+
+\begin{table}[H]
+  \centering
+  \caption{Perguntas do inquérito aos tutores.}
+  \label{tab:inquerito}
+  \small
+  \begin{tabular}{p{0.05\textwidth}p{0.62\textwidth}p{0.22\textwidth}}
+    \toprule
+    \textbf{N.º} & \textbf{Pergunta} & \textbf{Tipo de resposta}\\
+    \midrule
+    P1 & Que animal tem acompanhado na clínica? & Escolha única\\
+    P2 & Quantas vezes por ano vai à clínica? & Escolha única\\
+    P3 & Que serviços usou nos últimos 12 meses? & Escolha múltipla\\
+    P4 & Já se esqueceu de uma vacina ou de um reforço do seu animal? & Sim / Não / Não sei\\
+    P5 & Gostaria de ser avisado das próximas vacinas e consultas de controlo? & Escolha única\\
+    P6 & Como prefere marcar consultas? & Escolha única\\
+    P7 & Já precisou do histórico clínico do animal (urgência, mudança de clínica, viagem)? & Sim / Não\\
+    P8 & Que importância dá a uma fatura detalhada? & Escala de 1 a 5\\
+    P9 & Que problemas já sentiu na clínica? & Escolha múltipla\\
+    P10 & Que formas de pagamento usa? & Escolha múltipla\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Entre os resultados mais relevantes para o sistema destacam-se os seguintes:
+
+\begin{itemize}
+  \item 46\,\% dos tutores (41) já se esqueceram de uma vacina ou de um
+        reforço, e 86\,\% (77) gostariam de ser avisados das próximas vacinas,
+        o que confirma a necessidade de registar a data do próximo reforço
+        (RD18, RM4);
+  \item 38\,\% (34) já precisaram do histórico clínico do animal, por exemplo
+        numa urgência ou numa viagem (RM2);
+  \item 43\,\% (39) queixaram-se do tempo de espera, o problema mais referido.
+        Para o reduzir, o veterinário passa a ter o histórico do animal logo
+        disponível (RM2) e a agenda passa a ter a duração de cada marcação,
+        sem sobreposições (RM3, RD39);
+  \item 29\,\% (26) preferem marcar consultas online. Com as marcações na base
+        de dados, os horários livres de cada veterinário ficam num só sítio
+        (RM3), que é a informação de que uma página de marcações online
+        precisa;
+  \item 31\,\% (28) sentiram dificuldade em marcar uma consulta (RM3) e
+        19\,\% (17) já encontraram um medicamento em falta na clínica (RM7);
+  \item 77\,\% (69) dão importância alta ou muito alta (4 ou 5) a uma fatura
+        detalhada (RD24), e os pagamentos são feitos sobretudo por multibanco
+        (61), MB Way (48) e numerário (27), o que mostra que é preciso
+        registar o método de cada pagamento (RD25).
+\end{itemize}
+
+A informação recolhida pelas três técnicas foi depois organizada nos
+requisitos apresentados na secção seguinte. As entrevistas deram origem aos
+requisitos; os documentos e o inquérito serviram para os completar e confirmar.
 
 \section{Organização dos Requisitos Levantados}
-\begin{instrucoes}
-[Documentação e organização dos requisitos levantados, de acordo com a sua
-categorização (descrição, manipulação e controlo).]
-\end{instrucoes}
 
-% Exemplo de tabela de requisitos:
-% \begin{table}[H]
-%   \centering
-%   \caption{Requisitos de descrição.}
-%   \label{tab:req-descricao}
-%   \begin{tabular}{llll}
-%     \toprule
-%     \textbf{ID} & \textbf{Descrição} & \textbf{Data} & \textbf{Fonte}\\
-%     \midrule
-%     RD01 & [Descrição do requisito] & [Data do requisito] & [Fonte do requisito]\\
-%     RD02 & [Descrição do requisito] & [Data do requisito] & [Fonte do requisito]\\
-%     \bottomrule
-%   \end{tabular}
-% \end{table}
+Os requisitos levantados foram organizados em três tipos: requisitos de
+descrição (RD), que dizem que informação o sistema tem de guardar e que regras
+essa informação tem de cumprir; requisitos
+de manipulação (RM), que dizem que consultas e operações os utilizadores
+precisam de fazer sobre essa informação; e requisitos de controlo (RC), que
+dizem quem pode consultar, alterar ou apagar cada tipo de informação. Cada
+requisito tem um número único, que é usado ao longo de todo o relatório para
+indicar de onde vem cada entidade, tabela, interrogação ou regra.
+
+Para cada requisito registou-se ainda:
+
+\begin{itemize}
+  \item a \textbf{data} em que foi identificado, que corresponde à data da
+        primeira entrevista em que foi referido;
+  \item a \textbf{vista} de utilização a que pertence, isto é, o conjunto de
+        dados de que um grupo de utilizadores precisa para realizar as suas
+        tarefas, correspondendo a uma área da clínica (clientes e animais,
+        consultas, cirurgias, vacinação, internamento, stock, faturação e
+        gestão);
+  \item a \textbf{fonte}, isto é, a ata da reunião que lhe deu origem e, quando
+        existem, o documento analisado e as perguntas do inquérito que o
+        confirmam.
+\end{itemize}
+
+Todos os requisitos foram revistos pela diretora clínica, Dra.~Helena Faria,
+que foi a revisora de todo o levantamento. A versão final tem 62 requisitos,
+distribuídos como mostra a Tabela~\ref{tab:req-resumo}. Os números RD16, RD21
+e RM9 não aparecem nas tabelas porque correspondem a requisitos retirados na
+validação (Secção~3.3); os restantes mantiveram o seu número, para não alterar
+as referências já feitas.
+
+\input{capitulos/tabelas/requisitos_resumo}
+
+\subsection{Requisitos de Descrição}
+
+Os requisitos de descrição indicam os dados que o sistema tem de guardar sobre
+cada elemento da clínica, as ligações entre eles e as regras que os dados têm de
+cumprir. São a base do modelo conceptual do
+Capítulo~\ref{cap:modelacao-conceptual}. As regras que não se conseguem
+representar no diagrama, como as dos requisitos RD31 a RD39, são garantidas na
+implementação física, com restrições e gatilhos.
+
+\input{capitulos/tabelas/requisitos_rd}
+
+\subsection{Requisitos de Manipulação}
+
+Os requisitos de manipulação indicam as consultas e operações que os
+utilizadores precisam de fazer. Serão usados para validar o modelo lógico com
+álgebra relacional e, depois, traduzidos para SQL.
+
+\input{capitulos/tabelas/requisitos_rm}
+
+\subsection{Requisitos de Controlo}
+
+Os requisitos de controlo indicam o que cada função pode ou não fazer com a
+informação do sistema. Vão dar origem aos utilizadores e privilégios da
+implementação física.
+
+\input{capitulos/tabelas/requisitos_rc}
 
 \section{Análise e Validação Geral dos Requisitos}
-\begin{instrucoes}
-[Validação dos requisitos apresentados com os diversos intervenientes do
-processo. Relatar eventuais anomalias e ações corretivas desenvolvidas.]
-\end{instrucoes}
+
+Terminado o levantamento, a equipa juntou numa só lista os requisitos que
+tinham saído das entrevistas, já completados com os documentos e o inquérito,
+e fez primeiro uma análise interna. Esta análise teve dois objetivos: eliminar requisitos
+repetidos, que tinham surgido em mais do que uma entrevista, e confirmar que
+cada requisito de manipulação podia ser respondido com a informação prevista
+nos requisitos de descrição. Por exemplo, para listar os animais com vacinas
+em atraso com o contacto do tutor (RM4), é preciso guardar a data da próxima
+dose (RD18) e os contactos do tutor (RD1); para calcular o total faturado por
+serviço (RM11), cada linha de fatura tem de indicar o serviço a que se refere
+(RD24).
+
+De seguida, a lista foi enviada a cada um dos entrevistados, para que
+confirmasse os requisitos da sua vista, e foi discutida numa reunião de
+validação com a diretora clínica, a 4 de novembro de 2026, em que estiveram
+também presentes os restantes representantes (Ata~6, no Anexo~A). Nesta fase foram encontradas
+algumas anomalias, apresentadas na Tabela~\ref{tab:anomalias} juntamente com a
+ação corretiva tomada em cada caso.
+
+\begin{table}[H]
+  \centering
+  \caption{Anomalias encontradas na validação dos requisitos e ações corretivas.}
+  \label{tab:anomalias}
+  \small
+  \begin{tabular}{p{0.44\textwidth}p{0.44\textwidth}}
+    \toprule
+    \textbf{Anomalia} & \textbf{Ação corretiva}\\
+    \midrule
+    Os medicamentos usados nas cirurgias não estavam incluídos na baixa de
+    stock, que só considerava as prescrições e as vacinas. Foi o responsável
+    de stock que notou a falta, por ser um dos problemas atuais da clínica. &
+    O RD31 passou a incluir os medicamentos usados nas cirurgias, registados
+    com o lote e a quantidade (RD28).\\
+    \midrule
+    A data de nascimento do animal estava como obrigatória, mas o veterinário
+    lembrou que, em muitos animais adotados, só se conhece a idade
+    aproximada. &
+    O RD3 passou a indicar que a data de nascimento pode ser aproximada.\\
+    \midrule
+    Nas entrevistas, a diretora clínica aparecia como uma função à parte, mas
+    também dá consultas e faz cirurgias como os restantes veterinários. &
+    O RD7 passou a indicar que a diretora clínica é um dos veterinários, com
+    os acessos de gestão definidos no RC5.\\
+    \midrule
+    O responsável de stock pediu para ver as prescrições de cada tutor, para
+    prever o consumo de medicamentos. Isto ia contra a confidencialidade dos
+    dados dos clientes pedida pela diretora. &
+    O responsável de stock não tem acesso aos dados dos tutores (RC4); em
+    vez disso, pode ver a lista dos medicamentos mais prescritos, sem
+    identificar os tutores (RM13).\\
+    \midrule
+    Alguns pedidos não eram essenciais para resolver os problemas
+    identificados: a gestão das encomendas a fornecedores (RD16 e RM9) e os
+    registos de acompanhamento dos internados (RD21). &
+    Os três requisitos foram retirados, por decisão da diretora clínica. O
+    fornecedor passou a ser indicado em cada lote recebido (RD14).\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Depois de feitas estas correções, a versão final dos requisitos, apresentada
+na Secção~3.2, foi aprovada pela diretora clínica a 6 de novembro de 2026.
+É esta versão que serve de base à modelação conceptual apresentada no
+capítulo seguinte.

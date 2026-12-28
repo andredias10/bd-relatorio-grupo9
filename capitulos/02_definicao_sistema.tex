@@ -5,31 +5,298 @@
 \label{cap:definicao-sistema}
 
 \section{Contextualização}
-\begin{instrucoes}
-[Descrição do contexto e domínio de aplicação do caso de estudo para o qual
-vão desenvolver o sistema de bases de dados que idealizaram.]
-\end{instrucoes}
+
+A \nomeclinica{} é uma clínica veterinária situada em Braga, aberta em 2012
+pela Dra.~Helena Faria, médica veterinária e atual diretora clínica. O que
+começou por ser um pequeno consultório foi crescendo ao longo dos anos e,
+hoje, a clínica conta com três consultórios, uma sala de cirurgia, oito
+jaulas de internamento e uma pequena farmácia, onde são guardados os
+medicamentos e as vacinas usados nos tratamentos.
+
+A clínica está aberta todos os dias, das 9h às 21h, para consultas,
+urgências e acompanhamento dos animais internados. Para cobrir este horário,
+os veterinários e os enfermeiros trabalham por turnos, segundo uma escala organizada todos os meses pela diretora clínica. Atende sobretudo cães e gatos, embora também receba coelhos, aves e répteis. Neste momento tem
+cerca de 2500 animais registados e faz, em média, entre 15 e 20 consultas por
+dia. Para além das consultas, a clínica faz vacinação, desparasitação, análises, cirurgias, sobretudo
+esterilizações e cirurgias de tecidos moles, e internamento de animais que
+precisam de ficar em observação ou a recuperar de uma cirurgia. A equipa é formada por treze pessoas: a diretora clínica, quatro
+veterinários, quatro enfermeiros, três rececionistas e um responsável pelo
+stock e pelas compras.
+
+O dia a dia da clínica gira à volta das consultas. É a receção que recebe os
+tutores, regista os novos tutores e animais e marca as consultas com os
+veterinários. Na consulta, o veterinário observa o animal, faz o diagnóstico,
+receita a medicação necessária e, se for caso disso, decide o internamento ou
+marca uma cirurgia. As cirurgias são feitas na sala de cirurgia por um
+veterinário responsável, com a ajuda de outros veterinários ou enfermeiros, e
+o animal fica muitas vezes internado depois da operação. Os enfermeiros dão
+as vacinas e acompanham os animais internados.
+
+Por trás disto, o responsável de stock compra os medicamentos e as vacinas a
+vários fornecedores e controla o que existe na farmácia. No fim de cada
+serviço, a receção emite a fatura ao tutor e recebe o pagamento, que nem
+sempre é feito no momento.
+
+Apesar de a clínica ter crescido, a forma de trabalhar pouco mudou desde a abertura.
+As fichas clínicas dos animais continuam a ser em papel, as marcações são
+feitas numa folha de Excel partilhada pela receção e a faturação é feita num
+programa à parte, que não está ligado a mais nada. O stock da farmácia é
+contado à mão, normalmente quando alguém dá pela falta de um produto. Com
+2500 animais registados e quase vinte consultas por dia, a Dra.~Helena Faria
+começou a perceber que esta organização já não era suficiente: a informação
+estava espalhada por vários sítios e encontrar o histórico de um animal podia
+demorar mais do que a própria consulta.
+
+Por esse motivo, decidiu procurar o apoio de um grupo de alunos da
+Licenciatura em Engenharia Informática da Universidade do Minho para
+desenvolver um Sistema de Bases de Dados (SBD) que reunisse num só sítio a
+informação sobre os tutores, os animais, as consultas, as cirurgias, as
+vacinas, os internamentos, o stock e a faturação da clínica, a fim de tornar o trabalho
+diário mais rápido, organizado e fiável.
 
 \section{Motivação e Objetivos do Trabalho}
-\begin{instrucoes}
-[Fundamentação para o desenvolvimento do sistema e enumeração dos objetivos a
-alcançar.]
-\end{instrucoes}
+
+A decisão de avançar com um sistema de informação não surgiu de um dia para o
+outro. Ao longo dos últimos anos, a Dra.~Helena Faria foi notando que a equipa
+passava cada vez mais tempo à procura de papéis e a corrigir enganos, e menos
+tempo com os animais. Para além disso, desejava que a clínica oferecesse aos
+tutores um serviço à altura do seu crescimento, por exemplo avisando-os das
+próximas vacinas e conseguindo indicar-lhes logo os horários livres para uma
+consulta, e ainda ter números fiáveis sobre a atividade e a faturação para
+tomar decisões de forma mais informada.
+
+Na primeira reunião com o grupo de alunos, a Dra.~Helena Faria expôs os
+problemas que ela e os restantes funcionários sentiam no dia a dia, e juntos
+reuniram os que mais se repetiam. O mais grave era o acesso ao histórico dos animais. Como as fichas são em papel, quando um animal
+chega de urgência, o veterinário de serviço não
+tem forma rápida de saber que doenças já teve, que medicação está a tomar ou
+se é alérgico a algum medicamento. A ficha tem de ser procurada no arquivo e
+nem sempre está atualizada.
+
+A vacinação era outro ponto fraco. A data do próximo reforço fica escrita
+apenas no boletim de vacinas, que fica com o tutor, e a clínica não tem
+maneira de saber que animais têm vacinas em atraso. Muitos tutores acabam por
+se esquecer e os reforços ficam por fazer.
+
+Nas cirurgias a situação era parecida. A sala de cirurgia é marcada num
+caderno à parte, o que já levou a marcações sobrepostas, e o registo de cada
+cirurgia (quem participou, a anestesia e os medicamentos usados) é escrito à
+mão na ficha do animal. Os medicamentos gastos na sala também não são
+descontados do stock, o que agrava o problema seguinte.
+
+Na farmácia, como o stock é contado à mão, já aconteceu faltarem vacinas e
+medicamentos de uso frequente, e ninguém sabe ao certo que lotes estão perto
+do fim do prazo de validade. 
+
+A escala de turnos é feita em papel e afixada na sala do pessoal. Quem
+não está na clínica tem de telefonar para saber que veterinários e
+enfermeiros estão de serviço, e as trocas de turno combinadas
+entre colegas nem sempre ficam escritas na escala.
+
+Também na receção existem dificuldades: a folha de
+marcações não mostra que jaulas de internamento estão livres e, como a
+faturação está num programa à parte, saber que faturas estão por pagar, ou
+quanto rendeu cada tipo de serviço num mês, obriga a juntar à mão informação
+de vários sítios.
+
+Perante esta situação, a diretora e o grupo concluíram que a solução não
+passava por mais papéis ou folhas de cálculo, mas por um sistema de bases de
+dados que ligasse toda esta informação: cada consulta, cirurgia, vacina ou
+internamento associado ao respetivo animal e tutor, cada medicamento usado associado ao
+lote de onde saiu e cada serviço associado à fatura em que foi cobrado. Com
+base nisto, foram definidos os seguintes objetivos para o SBD:
+
+\begin{itemize}
+  \item Reunir num só sistema a informação sobre os tutores, os animais e os
+        funcionários, evitando dados repetidos ou desatualizados;
+  \item Guardar o histórico clínico de cada animal (consultas, diagnósticos,
+        prescrições, cirurgias, vacinas e internamentos), de forma a poder ser consultado
+        em poucos segundos, sobretudo nas urgências;
+  \item Registar as cirurgias de cada animal, com a equipa que participou, a
+        anestesia e os medicamentos usados, e organizar as marcações da sala
+        de cirurgia sem sobreposições;
+  \item Registar as vacinas dadas e a data do próximo reforço, para que a
+        clínica saiba que animais têm vacinas em atraso e possa avisar os
+        tutores;
+  \item Controlar o stock da farmácia por lote, atualizando-o sempre que um
+        medicamento ou vacina é usado, incluindo nas cirurgias, e alertando quando um produto fica
+        abaixo do stock mínimo ou perto do fim da validade;
+  \item Saber, em cada momento, que animais estão internados e que jaulas de
+        internamento estão livres;
+  \item Registar a escala de turnos dos veterinários e enfermeiros, para que
+        se saiba sempre quem está de serviço, sobretudo nas
+        urgências;
+  \item Apoiar a faturação, ligando cada fatura aos serviços prestados e
+        permitindo saber que faturas estão por pagar e quanto rende cada
+        serviço.
+\end{itemize}
+
+O âmbito do sistema foi acordado com a diretora clínica, dando prioridade às
+áreas onde estavam os problemas identificados. Ficaram de fora os salários e a
+contabilidade da clínica, que são tratados por um gabinete de contabilidade
+externo, com software próprio. As análises e as desparasitações também não têm
+um registo próprio: o que foi feito e os resultados são escritos nas
+observações da consulta.
 
 \section{Análise da Viabilidade do Processo}
-\begin{instrucoes}
-[Apresentação e justificação da viabilidade do projeto. Justificar com
-exemplos concretos de viabilidade.]
-\end{instrucoes}
+
+Antes de avançar, a equipa analisou com a diretora clínica se o projeto era
+viável, do ponto de vista técnico, económico, operacional e temporal. Para que
+esta análise não ficasse só em ideias gerais, os ganhos foram estimados com
+base nos números da própria clínica.
+
+\textbf{Viabilidade técnica.} O volume de dados da clínica é pequeno para um
+SBD relacional: cerca de 2500 animais, perto de 6400 consultas por ano e
+algumas centenas de medicamentos e lotes. O MySQL lida com volumes muito
+maiores do que este, é estável, está bem documentado e é conhecido pela
+equipa, que o usou ao longo da unidade curricular. A clínica já tem
+computadores na receção, nos consultórios e na farmácia, ligados à mesma rede,
+por isso basta acrescentar um computador que sirva de servidor da base de
+dados.
+
+\textbf{Viabilidade económica.} O MySQL Community Server e o MySQL Workbench
+são gratuitos, e o desenvolvimento é feito pela equipa de alunos, sem custos
+para a clínica. Ainda assim, o sistema tem alguns custos: o equipamento e os
+custos anuais de funcionamento. Do lado dos
+ganhos, a equipa estimou com a diretora o que a clínica perde hoje com a forma
+como trabalha. Para não exagerar os ganhos, usaram-se sempre hipóteses
+prudentes. A Tabela~\ref{tab:viabilidade} resume os valores e a forma como
+cada um foi estimado.
+
+\begin{table}[H]
+  \centering
+  \caption{Estimativa dos custos e ganhos do SBD.}
+  \label{tab:viabilidade}
+  \small
+  \begin{tabular}{p{0.30\textwidth}p{0.46\textwidth}r}
+    \toprule
+    \textbf{Item} & \textbf{Como foi estimado} & \textbf{Valor}\\
+    \midrule
+    \multicolumn{3}{l}{\textit{Custos iniciais (uma vez)}}\\
+    Servidor da base de dados & Dell PowerEdge T150 (Xeon E-2334, 16\,GB), preço com IVA num revendedor português & 1387\,€\\
+    Unidade de alimentação ininterrupta & APC Back-UPS Pro 1500\,VA, preço com IVA num revendedor português & 555\,€\\
+    Cópias de segurança & Guardadas diariamente noutro computador da clínica & 0\,€\\
+    Formação do pessoal & Dada pela equipa de desenvolvimento & 0\,€\\
+    \textbf{Total} & & \textbf{1942\,€}\\
+    \midrule
+    \multicolumn{3}{l}{\textit{Custos anuais}}\\
+    Energia do servidor & 80\,W em média, ligado 24 horas ($\approx$ 700\,kWh) $\times$ 0,20\,€/kWh & 140\,€\\
+    Suporte técnico & 2 horas por mês $\times$ 30\,€/hora & 720\,€\\
+    \textbf{Total} & & \textbf{860\,€}\\
+    \midrule
+    \multicolumn{3}{l}{\textit{Ganhos anuais}}\\
+    Reforços de vacinas recuperados & 450 reforços perdidos por ano; os avisos recuperam um terço (150) $\times$ 20\,€ de margem por vacina & 3000\,€\\
+    Produtos fora de validade & Metade dos 1200\,€ deitados fora por ano; o resto são produtos que expiram mesmo com aviso, por não serem precisos a tempo & 600\,€\\
+    Faturas esquecidas que passam a ser cobradas & Os 1500\,€ por ano em faturas que hoje ficam esquecidas passam a aparecer na lista de faturas por pagar & 1500\,€\\
+    \textbf{Total} & & \textbf{5100\,€}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Os valores de partida foram dados pela diretora clínica. Todos os
+anos, cerca de 1800 reforços de vacinas deviam ser feitos, mas a diretora
+estima que um em cada quatro fica por fazer porque o tutor se esquece, o que dá cerca de 450
+reforços perdidos. Com os avisos do sistema, nem todos estes tutores vão
+voltar, mas estima-se que um terço o faça: os reforços por fazer baixam de 450
+para cerca de 300 por ano, ou seja, recuperam-se 150. Como cada vacina custa à clínica cerca de 10\,€ e é cobrada
+a cerca de 30\,€, o ganho de cada reforço recuperado é a margem de 20\,€, e
+não o preço total. Os 1200\,€ em produtos fora de validade e os 1500\,€ em
+faturas esquecidas são valores médios dos últimos anos, retirados das contas
+da clínica.
+
+Feitas as contas, os ganhos anuais (5100\,€) menos os custos anuais (860\,€)
+dão um ganho líquido de cerca de 4240\,€ por ano, o que paga o investimento
+inicial de 1942\,€ em menos de seis meses. Há ainda um ganho que não entra
+nestas contas, mas que pesa no dia a dia: hoje, encontrar e consultar a ficha
+de um animal demora, em média, cerca de quatro minutos. Com 20 consultas por
+dia, são 80 minutos diários à procura de papéis, ou seja, cerca de 40 horas
+por mês que a equipa pode passar a dedicar aos animais.
+
+\textbf{Viabilidade operacional.} O pessoal já usa computadores no dia a dia,
+para as marcações e para a faturação, por isso a mudança para o novo sistema
+não exige conhecimentos novos. Para cada perfil de utilizador (diretora,
+veterinários, enfermeiros, receção e responsável de stock) só vai estar
+disponível a informação de que precisa, o que torna o sistema mais simples de
+usar e mais seguro. Estão previstas duas sessões de formação, de duas horas
+cada, antes de o sistema entrar em funcionamento.
+
+\textbf{Viabilidade temporal.} O projeto foi planeado para ser desenvolvido
+entre 5 de outubro de 2026 e 2 de janeiro de 2027, um prazo que a equipa e a
+diretora consideraram suficiente para todas as fases, desde o levantamento de
+requisitos até à implementação da base de dados, como se mostra no plano de
+execução da Secção~\ref{sec:plano}.
+
+Tendo em conta estes pontos, considera-se que o projeto é viável: os custos
+são baixos, os ganhos são claros e mensuráveis e o prazo é adequado ao
+trabalho a realizar.
 
 \section{Recursos e Equipa de Trabalho}
-\begin{instrucoes}
-[Identificação e justificação dos recursos humanos e materiais que serão
-utilizados durante o processo de desenvolvimento do projeto. Identificação da
-equipa envolvida no projeto.]
-\end{instrucoes}
+
+Os recursos humanos envolvidos no projeto dividem-se em dois grupos: o
+pessoal interno, formado pelas pessoas da clínica que vão usar o sistema, e o
+pessoal externo, formado pela equipa de alunos que o vai desenvolver.
+
+\textbf{Pessoal interno.} Cada função da clínica usa o sistema de forma
+diferente e precisa de ver informação diferente. Por isso, a equipa escolheu
+uma pessoa de cada função para acompanhar o projeto, participar nas
+entrevistas de levantamento de requisitos e validar os resultados
+(Tabela~\ref{tab:pessoal}). Estas funções vão dar origem, mais à frente, aos
+perfis de utilizador da base de dados.
+
+\begin{table}[H]
+  \centering
+  \caption{Pessoal interno da clínica envolvido no projeto.}
+  \label{tab:pessoal}
+  \small
+  \begin{tabular}{p{0.20\textwidth}cp{0.20\textwidth}p{0.42\textwidth}}
+    \toprule
+    \textbf{Função} & \textbf{N.º} & \textbf{Representante} & \textbf{O que faz no sistema}\\
+    \midrule
+    Diretora clínica & 1 & Dra.~Helena Faria & Cliente do projeto; acede a toda a informação; gere funcionários, serviços, preços, jaulas, espécies, raças e turnos; analisa a atividade e a faturação\\
+    Veterinário & 4 & Dr.~Rui Costa & Consultas, diagnósticos, prescrições, cirurgias, vacinas e internamentos\\
+    Enfermeiro & 4 & Enf.ª Marta Lopes & Vacinas; consulta do histórico clínico, das cirurgias e dos internamentos\\
+    Rececionista & 3 & Sara Pinto & Tutores, animais, marcações, faturas e pagamentos\\
+    Responsável de stock & 1 & Paulo Mendes & Medicamentos, vacinas, lotes e fornecedores\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A Dra.~Helena Faria é, além disso, a responsável pela aprovação do projeto:
+é ela que valida os requisitos levantados e aprova cada fase antes de a equipa
+passar à seguinte.
+
+\textbf{Pessoal externo.} A equipa de desenvolvimento é formada por cinco
+alunos da Licenciatura em Engenharia Informática da Universidade do Minho:
+André Dias, Gonçalo Loureiro, João Araújo, Margarida Silva e Nuno Martins. A
+equipa é responsável por todas as fases do projeto, desde o levantamento de
+requisitos até à implementação e ao povoamento da base de dados. A divisão
+das tarefas por cada elemento é apresentada no plano de execução
+(Secção~\ref{sec:plano}).
+
+\textbf{Recursos materiais.} Em termos de software, foram usadas as
+ferramentas da unidade curricular, todas gratuitas:
+
+\begin{itemize}
+  \item \textbf{brModelo}, para a construção do modelo conceptual na notação
+        de Chen;
+  \item \textbf{MySQL Workbench}, para o modelo lógico e para a escrita e o
+        teste dos scripts SQL;
+  \item \textbf{MySQL 8.0 Community Server}, como Sistema de Gestão de Bases de
+        Dados (SGBD);
+  \item \textbf{RelaX}, para escrever e testar as interrogações em álgebra
+        relacional;
+  \item \textbf{Microsoft Excel}, para as tabelas de requisitos, o cálculo do
+        espaço da base de dados e o diagrama de Gantt.
+\end{itemize}
+
+Em termos de hardware, cada elemento da equipa usou o seu computador pessoal
+durante o desenvolvimento. Na clínica, o sistema vai funcionar no servidor e
+na unidade de alimentação ininterrupta referidos na análise de viabilidade, e
+é acedido a partir dos computadores que a clínica já tem na receção, nos
+consultórios e na farmácia.
 
 \section{Plano de Execução do Projeto}
+\label{sec:plano}
 \begin{instrucoes}
 [Apresentação e explicação do planeamento das fases de execução do projeto,
 apresentando um diagrama de Gantt do projeto que ilustre detalhadamente a
