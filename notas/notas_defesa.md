@@ -107,6 +107,12 @@ Um diz quem é o responsável, que é obrigatório e único; o outro diz quem ma
 **Porque é que o Medicamento e o Fornecedor não estão ligados?**
 Cada lote já diz qual é o medicamento e quem o entregou (RD14). Pelos lotes sabe-se que fornecedores entregam cada medicamento (RD15). É parecido com a guia de remessa da Ficha 3 (exercício 3 c) iii), que diz quem entregou cada material.
 
+**Porque é que a Vacinação não se liga ao Medicamento?**
+O lote já diz qual é a vacina, porque cada lote é de um só medicamento (RD14, RD18). Ligar também ao Medicamento repetia informação, e as duas ligações podiam contradizer-se.
+
+**Porque é que a Fatura só se liga à Consulta, e não à Cirurgia ou ao Internamento?**
+O RD23 só pede a ligação à consulta. As cirurgias e os internamentos são cobrados como serviços, nas linhas da fatura. A limitação é que, a partir da fatura, sabe-se o serviço cobrado e o tutor, mas não se chega diretamente àquela cirurgia. Se a clínica precisasse disso, juntava-se um relacionamento entre a Cirurgia e a Fatura, igual ao da Consulta.
+
 **Porque é que uma consulta pode ter várias faturas?**
 Uma fatura com erro não se apaga, anula-se (RC6). Se for passada outra, a mesma consulta fica com duas.
 
@@ -187,6 +193,12 @@ O diagrama mostra quem se liga a quem e quantos. As regras que dependem de valor
 - **O responsável por uma cirurgia tem de ser veterinário (RD37):** o diagrama só diz que é um funcionário, e um rececionista também é. Era preciso ver o valor da função.
 - **Um internamento ativo por jaula (RD34):** a jaula tem vários internamentos ao longo do tempo, por isso o «n» está certo. O diagrama não sabe quais são ao mesmo tempo.
 - **Turnos sobrepostos (RD38):** era preciso comparar as horas dos turnos.
+- **Cada linha de fatura tem um serviço ou um medicamento, nunca os dois (RD24):** os dois (0,1) dizem que cada um pode faltar, mas não que tem de haver exatamente um.
+
+**Onde está a entidade fraca no diagrama?**
+É a Linha de Fatura. Nas aulas (slide 16 da T3) usa-se retângulo e losango duplos. O brModelo não tem isso: marca-a com uma linha mais grossa, entre a Linha de Fatura e o «é composta por».
+
+**Porque é que o (1,1) está junto do Tutor e não do Animal?** Porque seguimos a convenção das aulas: o par junto a uma entidade diz quantas ocorrências *dela* se ligam a uma da outra. No slide «A cardinalidade mínima decide o NULL» (T5), o (1,1) junto de PROCEDIMENTO lê-se «toda a consulta tem um procedimento»; o nosso (1,1) junto do Tutor lê-se «todo o animal tem um tutor». Há trabalhos e livros que põem os pares ao contrário, junto da entidade que participa. O significado é o mesmo; o que não se pode é misturar as duas.
 
 ## Vacinas: como funciona o aviso (2.3, RD33, RM4)
 

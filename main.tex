@@ -40,6 +40,19 @@
     BoldFont = NewsGotT-Bold,
     ItalicFont = NewsGotT-Italic
   ]{NewsGotT}
+  % Grupo 9: a NewsGotT-Italic do template não é inclinada; esta serve só para
+  % as palavras estrangeiras (\estr).
+  \newfontfamily\letrainclinada[
+    Path = ./fonts/,
+    Extension = .ttf,
+    UprightFont = NewsGotT,
+    UprightFeatures = {FakeSlant=0.2}
+  ]{NewsGotT}
+\fi
+\ifPDFTeX
+  \newcommand{\estr}[1]{\textit{#1}}
+\else
+  \newcommand{\estr}[1]{{\letrainclinada #1}}
 \fi
 \usepackage[portuguese]{babel}
 \usepackage{csquotes}

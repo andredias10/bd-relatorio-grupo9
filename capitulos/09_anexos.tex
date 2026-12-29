@@ -14,16 +14,33 @@ mas que são importantes para o entendimento do projeto desenvolvido.]
 % Cada anexo deve ser referido no texto do capítulo respetivo.
 
 \section*{Anexo A -- Atas das Entrevistas}
-\addcontentsline{toc}{section}{Anexo A -- Atas das Entrevistas}
+\phantomsection\addcontentsline{toc}{section}{Anexo A -- Atas das Entrevistas}
 \input{capitulos/tabelas/anexo_atas}
 
 \section*{Anexo B -- Inquérito aos Tutores}
-\addcontentsline{toc}{section}{Anexo B -- Inquérito aos Tutores}
+\phantomsection\addcontentsline{toc}{section}{Anexo B -- Inquérito aos Tutores}
 {\renewcommand{\thetable}{B.\arabic{table}}\setcounter{table}{0}% tabela do Anexo B
 \input{capitulos/tabelas/anexo_inquerito}}
 
-\section*{Anexo C -- Scripts SQL}
-\addcontentsline{toc}{section}{Anexo C -- Scripts SQL}
+% Página na horizontal: o conteúdo é rodado e o PDF mostra a página deitada.
+\clearpage
+{\renewcommand{\thefigure}{C.\arabic{figure}}\setcounter{figure}{0}% figura do Anexo C
+\begin{figure}[H]
+  \centering
+  \special{pdf: put @thispage << /Rotate 90 >>}%
+  \rotatebox{90}{\begin{minipage}{0.98\textheight}
+    \section*{Anexo C -- Diagrama ER em Tamanho Grande}
+    \phantomsection\addcontentsline{toc}{section}{Anexo C -- Diagrama ER em Tamanho Grande}
+    \centering
+    \includegraphics[width=0.9\linewidth]{modelos/er_vetminho_completo.png}
+    \caption{Diagrama ER completo da VetMinho, na horizontal.}
+    \label{fig:er-anexo}
+  \end{minipage}}
+\end{figure}}
+\clearpage
+
+\section*{Anexo D -- Scripts SQL}
+\phantomsection\addcontentsline{toc}{section}{Anexo D -- Scripts SQL}
 \begin{instrucoes}
 [Scripts de criação, povoamento, vistas, interrogações, índices, programação
 e utilizadores (cap.~6). Exemplo:
@@ -33,8 +50,8 @@ e utilizadores (cap.~6). Exemplo:
 % -----------------------------------------------------------------------------
 %  Declaração de integridade (exigida no ponto "Código de Conduta" do enunciado)
 % -----------------------------------------------------------------------------
-\section*{Anexo D -- Declaração de Integridade}
-\addcontentsline{toc}{section}{Anexo D -- Declaração de Integridade}
+\section*{Anexo E -- Declaração de Integridade}
+\phantomsection\addcontentsline{toc}{section}{Anexo E -- Declaração de Integridade}
 
 Os autores do presente trabalho declaram que agiram com integridade e que não
 recorreram a práticas de plágio, nem a qualquer forma de uso indevido,
@@ -49,8 +66,8 @@ processo de elaboração deste trabalho.
 %  (iii) tipo de contributo e grau de revisão/validação crítica pelo grupo.
 %  Fonte: registo_ia.md -- manter atualizado até à entrega.
 % -----------------------------------------------------------------------------
-\section*{Anexo E -- Declaração de Utilização de Ferramentas de IA}
-\addcontentsline{toc}{section}{Anexo E -- Declaração de Utilização de Ferramentas de IA}
+\section*{Anexo F -- Declaração de Utilização de Ferramentas de IA}
+\phantomsection\addcontentsline{toc}{section}{Anexo F -- Declaração de Utilização de Ferramentas de IA}
 
 Em cumprimento do enunciado do trabalho prático, o grupo declara as
 ferramentas de Inteligência Artificial utilizadas, as fases do trabalho em
@@ -64,9 +81,9 @@ grupo sobre esse contributo.
 \begin{itemize}
   \item \textbf{Planeamento}
   \begin{itemize}
-    \item \textbf{Contributo da ferramenta:} Análise do enunciado e do template fornecido; identificação e enumeração
+    \item \textbf{Contributo da ferramenta:} Análise do enunciado e do \estr{template} fornecido; identificação e enumeração
 dos pontos e requisitos solicitados para o trabalho; elaboração de uma
-proposta de calendarização das tarefas, acompanhada de uma checklist
+proposta de calendarização das tarefas, acompanhada de uma \estr{checklist}
 para acompanhamento do progresso; sugestão de uma divisão inicial das
 tarefas pelos elementos do grupo.
     \item \textbf{Revisão e validação pelo grupo:} O grupo começou por seguir a calendarização proposta, mas a determinado ponto deixou de o fazer e passou a avançar pela ordem dos capítulos do relatório, fechando cada secção antes de passar à seguinte. A análise do enunciado continuou a servir para confirmar o que era pedido em cada capítulo.
@@ -129,7 +146,7 @@ valor estatístico real.
   \item \textbf{Formatação e estruturação do relatório}
   \begin{itemize}
     \item \textbf{Contributo da ferramenta:} Formatação do relatório em LaTeX, convertendo o
-ficheiro Word fornecido pelo grupo com o projeto atual e o template fornecido pelos docentes para o
+ficheiro Word fornecido pelo grupo com o projeto atual e o \estr{template} fornecido pelos docentes para o
 projeto final. Incluiu a
 estruturação dos capítulos e secções, a organização de tabelas,
 figuras e anexos e a uniformização da apresentação gráfica do
