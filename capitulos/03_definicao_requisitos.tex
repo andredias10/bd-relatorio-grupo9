@@ -8,7 +8,7 @@
 
 Depois de definidos os objetivos do sistema, a equipa precisava de saber, com
 detalhe, que informação a clínica usa no dia a dia, que regras tem de cumprir
-e que consultas cada pessoa precisa de fazer. Para isso, foram usadas três
+e que informação cada pessoa precisa de consultar. Para isso, foram usadas três
 técnicas de levantamento de requisitos, das propostas por
 \textcite{connolly2015}: entrevistas ao pessoal da clínica, análise dos
 documentos que a clínica usa atualmente e um inquérito aos tutores. Cada
@@ -20,8 +20,8 @@ o inquérito mostra o ponto de vista de quem usa os serviços da clínica.
 cada representante das funções da clínica apresentadas na
 Tabela~\ref{tab:pessoal}. A primeira foi a reunião inicial com a diretora
 clínica, referida na Secção~2.2. Na semana seguinte, a equipa
-entrevistou as restantes funções, que
-permitiram confirmar e detalhar os
+entrevistou os representantes das restantes funções, o que
+permitiu confirmar e detalhar os
 problemas expostos nessa reunião, do ponto de vista de cada uma.
 
 Todas as entrevistas foram feitas na própria clínica, num dos consultórios,
@@ -71,7 +71,7 @@ Dr.~Rui Costa (Ata~3), com os requisitos a que cada ponto deu origem:
 
 \begin{quote}
 \itshape
-A ficha de cada animal tem um número, o nome, a data de nascimento, o sexo, o peso atual, o número de microchip e as alergias conhecidas. Indica também se o animal está ativo, se faleceu ou se foi transferido para outra clínica. (RD3)
+A ficha de cada animal tem um número, o nome, a data de nascimento, o sexo, o número de microchip e as alergias conhecidas. Indica também se o animal está ativo, se faleceu ou se foi transferido para outra clínica. (RD3)
 
 Uma consulta é de um só animal e é feita por um só veterinário. Normalmente resulta de uma marcação, mas as urgências chegam sem marcação. (RD11)
 
@@ -88,8 +88,8 @@ O mais importante para ele é ver o histórico completo de um animal num só sí
 documentos que a clínica usa atualmente, que foram entregues nos dias
 seguintes: a ficha clínica em papel
 de um animal, o boletim de vacinas, uma fatura, a ficha de inscrição de um
-tutor, a folha de Excel das marcações, a escala de turnos e o caderno de
-marcações da sala de cirurgia. A análise destes documentos permitiu
+tutor, a folha de Excel das marcações, a escala de turnos, o caderno de
+marcações da sala de cirurgia e a lista de fornecedores e de medicamentos. A análise destes documentos permitiu
 identificar os dados que já são registados e também os que faltam. Por
 exemplo, a fatura mostrou que cada linha tem a quantidade, o preço unitário e
 a taxa de IVA (RD24), e a ficha de inscrição mostrou que muitos tutores
@@ -133,7 +133,8 @@ Entre os resultados mais relevantes para o sistema destacam-se os seguintes:
 
 \begin{itemize}
   \item 46\,\% dos tutores (41) já se esqueceram de uma vacina ou de um
-        reforço, e 86\,\% (77) gostariam de ser avisados das próximas vacinas,
+        reforço, e 86\,\% (77) gostariam de ser avisados das próximas vacinas
+        e consultas de controlo,
         o que confirma a necessidade de registar a data do próximo reforço
         (RD18, RM4);
   \item 38\,\% (34) já precisaram do histórico clínico do animal, por exemplo
@@ -259,11 +260,6 @@ ação corretiva tomada em cada caso.
     lembrou que, em muitos animais adotados, só se conhece a idade
     aproximada. &
     O RD3 passou a indicar que a data de nascimento pode ser aproximada.\\
-    \midrule
-    Nas entrevistas, a diretora clínica aparecia como uma função à parte, mas
-    também dá consultas e faz cirurgias como os restantes veterinários. &
-    O RD7 passou a indicar que a diretora clínica é um dos veterinários, com
-    os acessos de gestão definidos no RC5.\\
     \midrule
     O responsável de stock pediu para ver as prescrições de cada tutor, para
     prever o consumo de medicamentos. Isto ia contra a confidencialidade dos

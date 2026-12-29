@@ -5,36 +5,429 @@
 \label{cap:modelacao-conceptual}
 
 \section{Apresentação da Abordagem de Modelação Realizada}
-\begin{instrucoes}
-[Descrição da abordagem de modelação conceptual adotada, com referência à
-notação e ferramenta adotadas.]
-\end{instrucoes}
+
+A modelação conceptual foi feita a partir dos requisitos de descrição
+apresentados no Capítulo~\ref{cap:requisitos}, seguindo a metodologia proposta
+por \textcite{connolly2015}, que foi a lecionada na unidade curricular. Nesta
+fase interessa apenas perceber que informação a clínica precisa de guardar e
+como essa informação se relaciona, sem pensar ainda em tabelas nem no SGBD.
+
+O modelo foi construído por áreas, correspondentes às vistas de utilização
+identificadas no levantamento de requisitos. Em cada área foram identificadas
+primeiro as entidades, depois os relacionamentos entre elas e, por fim, os
+atributos e o identificador de cada entidade. As várias partes foram depois
+juntas num único diagrama, ligadas pelas entidades comuns, como o Animal e o
+Funcionário.
+
+No final, o modelo foi revisto para eliminar informação repetida e confirmar
+que permite responder aos requisitos de manipulação.
+
+O modelo é apresentado através de um diagrama Entidade-Relacionamento (ER), na
+notação de Chen, lecionada nas aulas. Nesta notação, as entidades são representadas por retângulos, os relacionamentos por losangos e
+os atributos aparecem ligados à entidade ou ao relacionamento a que pertencem.
+A cardinalidade e a participação são indicadas por pares (mínimo, máximo). O
+diagrama foi desenhado no brModelo, a ferramenta usada nas aulas práticas, que
+é gratuita e trabalha diretamente com esta notação.
 
 \section{Identificação e Caracterização das Entidades}
-\begin{instrucoes}
-[Explicação do processo de identificação das entidades do sistema. Enumeração
-e fundamentação de cada uma das entidades identificadas, tendo em conta a
-caracterização sugerida em \textcite{connolly2015}. Indicar os requisitos
-que originaram cada uma das entidades.]
-\end{instrucoes}
+
+\begin{sloppypar}
+As entidades foram identificadas com base no processo lecionado na unidade
+curricular. Para isso, analisaram-se os requisitos de descrição, procurando os
+substantivos que poderiam corresponder a entidades e selecionando aqueles que
+possuem informação própria a armazenar. No RD1, por exemplo, o tutor foi
+considerado uma entidade, uma vez que tem número, nome e morada, enquanto o NIF
+corresponde apenas a um dos seus atributos.
+\end{sloppypar}
+
+A análise dos requisitos permitiu identificar as 19 entidades apresentadas na
+Tabela~\ref{tab:entidades}, organizadas por área. Para cada entidade são
+indicadas a descrição, a ocorrência, ou seja, em que situação existe e de que
+forma se relaciona com as restantes, bem como os requisitos que justificam a sua
+identificação.
+
+{\small\setstretch{1.1}\setlength{\extrarowheight}{2pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.15\textwidth}>{\raggedright\arraybackslash}p{0.29\textwidth}>{\raggedright\arraybackslash}p{0.30\textwidth}>{\raggedright\arraybackslash}p{0.15\textwidth}}
+\caption{Entidades do modelo conceptual.}\label{tab:entidades}\\
+    \toprule
+    \textbf{Entidade} & \textbf{Descrição} & \textbf{Ocorrência} & \textbf{Requisitos}\\
+    \midrule
+\endfirsthead
+    \toprule
+    \textbf{Entidade} & \textbf{Descrição} & \textbf{Ocorrência} & \textbf{Requisitos}\\
+    \midrule
+\endhead
+    \bottomrule
+\endfoot
+    \rowcolor[gray]{0.85}\multicolumn{4}{l}{\textbf{Clientes e animais}}\\*[2pt]
+    Tutor & Pessoa responsável por animais registados na clínica. Também é chamado cliente ou dono. & É registado na primeira visita à clínica e pode ter vários animais. & RD1, RD2\\
+    \rowcolor[gray]{0.95}Animal & Animal acompanhado pela clínica. & Tem um só tutor e uma só raça. É necessário para haver marcações, consultas, vacinações, cirurgias e internamentos. & RD2, RD3, RD4\\
+    Raça & Raça a que um animal pertence. & É de uma só espécie e pode ter vários animais. & RD4, RD5\\
+    \rowcolor[gray]{0.95}Espécie & Espécie de animal que a clínica atende, por exemplo cão, gato ou coelho. & Pode ter várias raças. & RD4, RD5\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{4}{l}{\textbf{Gestão}}\\*[2pt]
+    Funcionário & Pessoa que trabalha na clínica, com uma única função. & É registado quando é admitido; se sair, fica inativo. & RD6, RD7, RD8\\
+    \rowcolor[gray]{0.95}Turno & Período de trabalho de um veterinário ou enfermeiro num determinado dia, segundo a escala mensal. & É de um só funcionário. & RD30, RD38\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{4}{l}{\textbf{Consultas}}\\*[2pt]
+    Marcação & Reserva de um horário para uma consulta. & É de um animal e de um veterinário; pode não chegar a haver consulta. & RD9, RD39\\
+    \rowcolor[gray]{0.95}Consulta & Atendimento de um animal por um veterinário. & Resulta de uma marcação ou é uma urgência sem marcação. & RD10, RD11, RD12\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{4}{l}{\textbf{Stock}}\\*[2pt]
+    Medicamento & Produto da farmácia, que pode ser um medicamento ou uma vacina. & Pode ter vários lotes e ser prescrito em várias consultas. & RD13, RD17\\
+    \rowcolor[gray]{0.95}Lote & Conjunto de unidades de um medicamento com a mesma validade. & É de um só medicamento e de um só fornecedor. & RD14, RD31, RD32\\
+    Fornecedor & Empresa que vende medicamentos à clínica. & Pode entregar vários lotes. & RD14, RD15\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{4}{l}{\textbf{Vacinação}}\\*[2pt]
+    Vacinação & Administração de uma vacina a um animal. & É de um só animal, com um lote e um funcionário. & RD18, RD33\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{4}{l}{\textbf{Internamento}}\\*[2pt]
+    Internamento & Estadia de um animal na clínica. & Ocupa uma jaula e tem um veterinário responsável; pode resultar de uma cirurgia. & RD19, RD29, RD34\\
+    \rowcolor[gray]{0.95}Jaula & Espaço onde fica um animal internado. & Só pode ter um internamento ativo de cada vez. & RD20, RD34\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{4}{l}{\textbf{Cirurgias}}\\*[2pt]
+    Cirurgia & Operação feita a um animal na sala de cirurgia. & Tem um veterinário responsável e pode ter outros participantes. & RD26, RD27, RD28, RD36, RD37\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{4}{l}{\textbf{Faturação}}\\*[2pt]
+    Serviço & Ato que a clínica cobra, com preço definido. & Pode aparecer em várias linhas de fatura. & RD22\\
+    \rowcolor[gray]{0.95}Fatura & Documento com o que é cobrado a um tutor. & É emitida a um só tutor e pode resultar de uma consulta. & RD23, RD35\\
+    Linha de Fatura & Cada serviço ou medicamento cobrado numa fatura. & Só existe dentro de uma fatura, que tem pelo menos uma. & RD24\\
+    \rowcolor[gray]{0.95}Pagamento & Valor entregue pelo tutor para pagar uma fatura. & É de uma só fatura, que pode ter vários pagamentos. & RD25, RD35\\
+\end{longtable}}
+
+A raça e a espécie foram modeladas como entidades, e não como atributos do
+animal. O veterinário referiu que atualmente a mesma raça aparece escrita de
+várias maneiras (Ata~3), o que compromete possíveis análises sobre esses dados.
+Como entidades, cada raça e cada espécie é registada uma única vez, e todos os
+animais da mesma raça ficam associados ao mesmo registo. Além disso, cada raça
+fica ligada à sua espécie, que assim não tem de ser repetida em cada animal
+(RD4).
+
+A marcação e a consulta são entidades separadas, porque há marcações que não
+chegam a dar uma consulta, como as faltas e os cancelamentos, e consultas sem
+marcação, como as urgências.
+
+A vacina está incluída na entidade Medicamento, por ser um dos seus tipos
+(RD13), e a administração de cada vacina é registada na entidade Vacinação.
+Já a prescrição, que associa um medicamento à consulta em que é
+receitado (RD12), é apresentada na secção seguinte, como relacionamento. Por
+fim, como a clínica tem uma única sala de cirurgia, esta não foi modelada como
+entidade: para evitar sobreposições, basta a data, a hora e a duração prevista
+de cada cirurgia (RD26, RD36).
 
 \section{Identificação e Caracterização dos Relacionamentos}
-\begin{instrucoes}
-[Explicação do processo de identificação dos relacionamentos entre as
-entidades definidas. Enumeração e fundamentação de cada um dos relacionamentos
-identificados, tendo em conta a caracterização sugerida em
-\textcite{connolly2015}. Indicar os requisitos que originaram cada um dos
-relacionamentos.]
-\end{instrucoes}
+
+A identificação dos relacionamentos seguiu o mesmo processo utilizado para as
+entidades, tendo por base os requisitos de descrição. Neste caso, procuraram-se
+os verbos e as expressões que estabelecem ligações entre duas entidades. Por
+exemplo, o RD2 refere que um tutor pode ter vários animais, o que levou à
+identificação do relacionamento «possui» entre as entidades Tutor e Animal.
+
+Depois de identificados, foram definidos a cardinalidade e o tipo de participação
+de cada relacionamento, de acordo com a caracterização apresentada por
+\textcite{connolly2015}. Estes elementos são representados por um par (mínimo,
+máximo), colocado junto de cada entidade, que indica quantas ocorrências dessa
+entidade podem estar associadas a uma ocorrência da outra. O valor mínimo
+representa a participação, que pode ser opcional (0) ou obrigatória (1), enquanto
+o valor máximo indica a cardinalidade. No exemplo referido, o par (1,1) junto ao
+Tutor indica que cada animal tem obrigatoriamente um único tutor. Por sua vez, o
+par (0,n) junto ao Animal significa que um tutor pode ter vários animais ou até
+não ter nenhum.
+
+No total, foram identificados 30 relacionamentos, todos binários, apresentados na
+Tabela~\ref{tab:relacionamentos} e organizados por área. A tabela inclui ainda a
+fundamentação de cada relacionamento e os respetivos requisitos de origem.
+
+{\small\setstretch{1.1}\setlength{\extrarowheight}{2pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.135\textwidth}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.135\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.115\textwidth}}
+\caption{Relacionamentos do modelo conceptual.}\label{tab:relacionamentos}\\
+    \toprule
+    \textbf{Entidade A} & \textbf{Relacionamento} & \textbf{Entidade B} & \textbf{Fundamentação} & \textbf{Requisitos}\\
+    \midrule
+\endfirsthead
+    \toprule
+    \textbf{Entidade A} & \textbf{Relacionamento} & \textbf{Entidade B} & \textbf{Fundamentação} & \textbf{Requisitos}\\
+    \midrule
+\endhead
+    \bottomrule
+\endfoot
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Clientes e animais}}\\*[2pt]
+    Tutor\newline (1,1) & possui & Animal\newline (0,n) & Cada animal tem um só tutor responsável. Um tutor pode ter vários animais e é registado antes deles. & RD2\\
+    \rowcolor[gray]{0.95}Raça\newline (1,1) & classifica & Animal\newline (0,n) & Cada animal tem uma só raça, que pode ser «Sem raça definida». Uma raça pode ainda não ter animais. & RD4\\
+    Espécie\newline (1,1) & agrupa & Raça\newline (0,n) & Cada raça é de uma só espécie. Uma espécie pode ter várias raças. & RD4\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Gestão}}\\*[2pt]
+    Funcionário\newline (1,1) & cumpre & Turno\newline (0,n) & Cada turno tem um só funcionário escalado. Só os veterinários e os enfermeiros têm turnos. & RD30, RD38\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Consultas}}\\*[2pt]
+    Animal\newline (1,1) & tem & Marcação\newline (0,n) & Cada marcação é para um só animal, que pode ter várias ao longo do tempo. & RD9\\
+    \rowcolor[gray]{0.95}Funcionário\newline (1,1) & atende & Marcação\newline (0,n) & Cada marcação é feita para um só veterinário. Os outros funcionários não têm marcações. & RD9\\
+    Marcação\newline (0,1) & origina & Consulta\newline (0,1) & Uma marcação dá, no máximo, uma consulta, e nenhuma em caso de falta ou cancelamento. As urgências não têm marcação. & RD9, RD11\\
+    \rowcolor[gray]{0.95}Animal\newline (1,1) & vai a & Consulta\newline (0,n) & Cada consulta é de um só animal, que pode ter várias. & RD11\\
+    Funcionário\newline (1,1) & realiza & Consulta\newline (0,n) & Cada consulta é feita por um só veterinário. & RD11\\
+    \rowcolor[gray]{0.95}Consulta\newline (0,n) & prescreve & Medicamento\newline (0,n) & Numa consulta podem ser receitados vários medicamentos, ou nenhum, e o mesmo medicamento pode ser receitado em várias consultas. & RD12\\
+    Lote\newline (0,1) & dispensa & Prescrição\newline (0,n)\newline (entidade associativa) & A prescrição só tem lote quando o medicamento é dispensado na clínica. Um lote pode servir várias prescrições. & RD12\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Stock}}\\*[2pt]
+    Medicamento\newline (1,1) & divide-se em & Lote\newline (0,n) & Cada lote é de um só medicamento. Um medicamento pode não ter lotes em stock. & RD14\\
+    \rowcolor[gray]{0.95}Fornecedor\newline (1,1) & entrega & Lote\newline (0,n) & Cada lote é entregue por um só fornecedor, que pode entregar vários. & RD14, RD15\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Vacinação}}\\*[2pt]
+    Animal\newline (1,1) & recebe & Vacinação\newline (0,n) & Cada vacinação é de um só animal, que pode ter várias. & RD18\\
+    \rowcolor[gray]{0.95}Lote\newline (1,1) & é usado em & Vacinação\newline (0,n) & Cada vacinação usa um só lote, que indica também qual foi a vacina. & RD18\\
+    Funcionário\newline (1,1) & administra & Vacinação\newline (0,n) & Cada vacinação é dada por um só funcionário, veterinário ou enfermeiro. & RD18, RC2\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Internamento}}\\*[2pt]
+    Animal\newline (1,1) & fica em & Internamento\newline (0,n) & Cada internamento é de um só animal, que pode ser internado várias vezes. & RD19\\
+    \rowcolor[gray]{0.95}Jaula\newline (1,1) & acolhe & Internamento\newline (0,n) & Cada internamento ocupa uma só jaula. Ao longo do tempo, a mesma jaula recebe vários. & RD19, RD34\\
+    Funcionário\newline (1,1) & supervisiona & Internamento\newline (0,n) & Cada internamento tem um só veterinário responsável. & RD19\\
+    \rowcolor[gray]{0.95}Cirurgia\newline (0,1) & leva a & Internamento\newline (0,1) & Uma cirurgia pode dar origem a um internamento pós-operatório, mas nem todos os internamentos resultam de uma cirurgia. & RD29\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Cirurgias}}\\*[2pt]
+    Animal\newline (1,1) & é submetido a & Cirurgia\newline (0,n) & Cada cirurgia é de um só animal, que pode ter várias. & RD26\\
+    \rowcolor[gray]{0.95}Funcionário\newline (1,1) & é responsável por & Cirurgia\newline (0,n) & Cada cirurgia tem um só responsável, que é veterinário. & RD27, RD37\\
+    Funcionário\newline (0,n) & participa em & Cirurgia\newline (0,n) & Além do responsável, podem participar vários veterinários e enfermeiros, ou nenhum. & RD27, RD37\\
+    \rowcolor[gray]{0.95}Cirurgia\newline (0,n) & usa & Lote\newline (0,n) & Numa cirurgia podem ser usados medicamentos de vários lotes, e um lote pode ser usado em várias cirurgias. & RD28\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Faturação}}\\*[2pt]
+    Fatura\newline (0,n) & é emitida a & Tutor\newline (1,1) & Cada fatura é emitida a um só tutor, que pode receber várias. & RD23\\
+    \rowcolor[gray]{0.95}Consulta\newline (0,1) & gera & Fatura\newline (0,n) & Uma fatura resulta, no máximo, de uma consulta. Uma consulta pode ter mais do que uma fatura, quando a primeira é anulada e substituída. & RD23, RC6\\
+    Fatura\newline (1,1) & é composta por & Linha de Fatura\newline (1,n) & Cada linha é de uma só fatura, e uma fatura tem pelo menos uma linha. & RD24\\
+    \rowcolor[gray]{0.95}Serviço\newline (0,1) & é cobrado em & Linha de Fatura\newline (0,n) & Cada linha refere um serviço ou um medicamento. Se for um medicamento, não tem serviço. & RD22, RD24\\
+    Medicamento\newline (0,1) & é vendido em & Linha de Fatura\newline (0,n) & Quando a linha refere um serviço, não tem medicamento. & RD24\\
+    \rowcolor[gray]{0.95}Fatura\newline (1,1) & é paga por & Pagamento\newline (0,n) & Cada pagamento é de uma só fatura, que pode ser paga em várias vezes ou estar ainda por pagar. & RD25\\
+\end{longtable}}
+
+A maior parte dos relacionamentos é de um para muitos. Os de muitos para muitos
+são três e têm informação própria, que não pertence a nenhuma das duas entidades:
+a prescrição (dose, frequência, duração e quantidade), a participação numa
+cirurgia (função desempenhada) e o uso de um lote numa cirurgia (quantidade).
+Estes atributos são apresentados na secção seguinte.
+
+A prescrição tem ainda uma particularidade. Quando o medicamento é dispensado
+pela clínica, é preciso saber de que lote saiu (RD12). Por isso, o
+relacionamento «prescreve» é representado como uma entidade associativa, com o
+nome Prescrição, que se pode ligar ao Lote.
+
+O Funcionário e a Cirurgia estão ligados por dois relacionamentos, porque o RD27
+distingue o veterinário responsável, que é obrigatório e único, dos restantes
+participantes. Já o Medicamento e o Fornecedor não estão ligados diretamente: é
+através dos lotes que se sabe que fornecedores entregam cada medicamento (RD15).
 
 \section{Identificação e Caracterização dos Atributos}
-\begin{instrucoes}
-[Explicação do processo de identificação dos vários atributos das entidades e
-dos relacionamentos. Enumeração e fundamentação de cada atributo,
-organizando-os por entidades e relacionamentos identificados, tendo em conta a
-caracterização sugerida em \textcite{connolly2015}. Indicar os requisitos que
-originaram cada um dos atributos enumerados.]
-\end{instrucoes}
+
+Os atributos foram identificados através da análise dos mesmos requisitos de
+descrição, procurando as propriedades e características associadas a cada
+entidade ou relacionamento. No caso do RD1, por exemplo, são referidos vários
+dados relativos ao tutor, nomeadamente o número, o nome, o NIF, a morada, o email
+e os telefones, que foram considerados os seus atributos.
+
+As referências a outras entidades, como a raça do animal ou o tutor associado a
+uma fatura, não foram consideradas atributos, uma vez que essas ligações já se
+encontram representadas através dos respetivos relacionamentos.
+
+Para cada atributo foram definidos o domínio, correspondente ao tipo de dados e
+ao tamanho, e a classificação quanto ao seu tipo: simples, composto, multivalorado
+ou derivado. Esta classificação teve por base os conceitos lecionados na unidade
+curricular e a abordagem de \textcite{connolly2015}. Foi ainda indicado se o
+atributo funciona como identificador da entidade, se possui valores únicos e se o
+seu preenchimento é opcional. Quando não é indicado como opcional, considera-se
+obrigatório. A Tabela~\ref{tab:atributos-entidades} apresenta os atributos
+identificados para cada entidade.
+
+{\small\setstretch{1.1}\setlength{\extrarowheight}{2pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.155\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.165\textwidth}>{\raggedright\arraybackslash}p{0.145\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}}
+\caption{Atributos das entidades.}\label{tab:atributos-entidades}\\
+    \toprule
+    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Tipo} & \textbf{Requisitos}\\
+    \midrule
+\endfirsthead
+    \toprule
+    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Tipo} & \textbf{Requisitos}\\
+    \midrule
+\endhead
+    \bottomrule
+\endfoot
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Tutor}}\\*[2pt]
+    id\_\allowbreak tutor & Número do tutor na clínica & INT & Identificador & RD1\\*
+    \rowcolor[gray]{0.95}nome & Nome completo & VARCHAR(100) & Simples & RD1\\
+    nif & Número de identificação fiscal & CHAR(9) & Simples, único & RD1\\
+    \rowcolor[gray]{0.95}morada & Morada do tutor & --- & Composto & RD1\\*
+    \quad rua & Rua e número da porta & VARCHAR(100) & Simples & RD1\\*
+    \rowcolor[gray]{0.95}\quad codigo\_postal & Código postal, por exemplo 4710-057 & CHAR(8) & Simples & RD1\\*
+    \quad localidade & Localidade & VARCHAR(50) & Simples & RD1\\
+    \rowcolor[gray]{0.95}telefone & Um ou mais contactos telefónicos & VARCHAR(15) & Multivalorado & RD1\\
+    email & Endereço de email, se tiver & VARCHAR(100) & Simples, opcional & RD1\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Animal}}\\*[2pt]
+    id\_\allowbreak animal & Número do animal na clínica & INT & Identificador & RD3\\*
+    \rowcolor[gray]{0.95}nome & Nome do animal & VARCHAR(50) & Simples & RD3\\
+    data\_\allowbreak nascimento & Data de nascimento, que pode ser aproximada & DATE & Simples & RD3\\
+    \rowcolor[gray]{0.95}sexo & Macho ou fêmea & CHAR(1) & Simples & RD3\\
+    microchip & Número do microchip, quando existir & CHAR(15) & Simples, opcional, único & RD3\\
+    \rowcolor[gray]{0.95}alergia & Alergias conhecidas do animal & VARCHAR(100) & Multivalorado, opcional & RD3\\
+    estado & Ativo, falecido ou transferido & VARCHAR(20) & Simples & RD3\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Raça}}\\*[2pt]
+    id\_\allowbreak raca & Identificador da raça & INT & Identificador & RD5\\*
+    \rowcolor[gray]{0.95}designacao & Nome da raça & VARCHAR(50) & Simples & RD5\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Espécie}}\\*[2pt]
+    id\_\allowbreak especie & Identificador da espécie & INT & Identificador & RD5\\*
+    \rowcolor[gray]{0.95}designacao & Nome da espécie & VARCHAR(50) & Simples & RD5\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Funcionário}}\\*[2pt]
+    id\_\allowbreak funcionario & Número do funcionário & INT & Identificador & RD6\\*
+    \rowcolor[gray]{0.95}nome & Nome completo & VARCHAR(100) & Simples & RD6\\
+    nif & Número de identificação fiscal & CHAR(9) & Simples & RD6\\
+    \rowcolor[gray]{0.95}telefone & Contacto telefónico & VARCHAR(15) & Simples & RD6\\
+    email & Endereço de email & VARCHAR(100) & Simples & RD6\\
+    \rowcolor[gray]{0.95}data\_\allowbreak admissao & Data em que começou a trabalhar na clínica & DATE & Simples & RD6\\
+    estado & Ativo ou inativo & VARCHAR(20) & Simples & RD6\\
+    \rowcolor[gray]{0.95}funcao & Diretora clínica, veterinário, enfermeiro, rececionista ou responsável de stock & VARCHAR(30) & Simples & RD7\\
+    cedula & Número da cédula profissional, só para veterinários & VARCHAR(10) & Simples, opcional, único & RD8\\
+    \rowcolor[gray]{0.95}especialidade & Área de especialização, só para veterinários & VARCHAR(50) & Simples, opcional & RD8\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Turno}}\\*[2pt]
+    id\_\allowbreak turno & Identificador do turno & INT & Identificador & Decisão de modelação\\*
+    \rowcolor[gray]{0.95}data\_\allowbreak hora\_\allowbreak inicio & Data e hora de início & DATETIME & Simples & RD30\\
+    data\_\allowbreak hora\_\allowbreak fim & Data e hora de fim & DATETIME & Simples & RD30\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Marcação}}\\*[2pt]
+    id\_\allowbreak marcacao & Número da marcação & INT & Identificador & RD9\\*
+    \rowcolor[gray]{0.95}data\_\allowbreak hora & Dia e hora marcados & DATETIME & Simples & RD9\\
+    duracao\_\allowbreak prevista & Duração em minutos & INT & Simples & RD9\\
+    \rowcolor[gray]{0.95}motivo & Razão da marcação & VARCHAR(200) & Simples & RD9\\
+    estado & Marcada, realizada, cancelada ou falta & VARCHAR(20) & Simples & RD9\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Consulta}}\\*[2pt]
+    id\_\allowbreak consulta & Número da consulta & INT & Identificador & RD10\\*
+    \rowcolor[gray]{0.95}data\_\allowbreak hora & Dia e hora em que se realizou & DATETIME & Simples & RD10\\
+    tipo & Rotina, urgência ou controlo & VARCHAR(20) & Simples & RD10\\
+    \rowcolor[gray]{0.95}peso & Peso do animal nessa consulta, em kg & DECIMAL(5,2) & Simples & RD10\\
+    temperatura & Temperatura do animal, em graus Celsius & DECIMAL(3,1) & Simples & RD10\\
+    \rowcolor[gray]{0.95}observacoes & Notas do veterinário, incluindo análises e desparasitações & TEXT & Simples, opcional & RD10\\
+    diagnostico & Conclusão do veterinário, registada ao fechar a consulta & TEXT & Simples, opcional & RD10, RM18\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Medicamento}}\\*[2pt]
+    id\_\allowbreak medicamento & Código do medicamento & INT & Identificador & RD13\\*
+    \rowcolor[gray]{0.95}nome\_\allowbreak comercial & Nome com que é vendido & VARCHAR(100) & Simples & RD13\\
+    substancia\_\allowbreak ativa & Composto responsável pelo efeito & VARCHAR(100) & Simples & RD13\\
+    \rowcolor[gray]{0.95}forma & Comprimido, injetável, suspensão, etc. & VARCHAR(30) & Simples & RD13\\
+    tipo & Medicamento ou vacina & VARCHAR(20) & Simples & RD13\\
+    \rowcolor[gray]{0.95}preco\_\allowbreak venda & Preço atual por unidade, em euros, sem IVA & DECIMAL(8,2) & Simples & RD13\\
+    taxa\_\allowbreak iva & Taxa em vigor, em percentagem & DECIMAL(4,2) & Simples & RD24\\
+    \rowcolor[gray]{0.95}stock\_\allowbreak minimo & Quantidade abaixo da qual é preciso repor & INT & Simples & RD13\\
+    intervalo\_\allowbreak reforco & Dias até à dose seguinte, só para vacinas & INT & Simples, opcional & RD17\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Lote}}\\*[2pt]
+    id\_\allowbreak lote & Identificador do lote & INT & Identificador & Decisão de modelação\\*
+    \rowcolor[gray]{0.95}num\_\allowbreak lote & Número indicado na embalagem & VARCHAR(30) & Simples & RD14\\
+    data\_\allowbreak validade & Data até à qual pode ser usado & DATE & Simples & RD14\\
+    \rowcolor[gray]{0.95}data\_\allowbreak rececao & Data em que chegou à clínica & DATE & Simples & RD14\\
+    quantidade\_\allowbreak disponivel & Unidades que restam em stock & INT & Simples & RD14, RD31\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Fornecedor}}\\*[2pt]
+    id\_\allowbreak fornecedor & Código do fornecedor & INT & Identificador & RD15\\*
+    \rowcolor[gray]{0.95}nome & Nome da empresa & VARCHAR(100) & Simples & RD15\\
+    nif & Número de identificação fiscal & CHAR(9) & Simples & RD15\\
+    \rowcolor[gray]{0.95}telefone & Contacto telefónico & VARCHAR(15) & Simples & RD15\\
+    email & Endereço de email & VARCHAR(100) & Simples & RD15\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Vacinação}}\\*[2pt]
+    id\_\allowbreak vacinacao & Identificador da vacinação & INT & Identificador & Decisão de modelação\\*
+    \rowcolor[gray]{0.95}data & Data em que a vacina foi dada & DATE & Simples & RD18\\
+    data\_\allowbreak proxima\_\allowbreak dose & Data da vacinação mais o intervalo de reforço da vacina & DATE & Derivado & RD18, RD33\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Internamento}}\\*[2pt]
+    id\_\allowbreak internamento & Número do internamento & INT & Identificador & RD19\\*
+    \rowcolor[gray]{0.95}data\_\allowbreak hora\_\allowbreak entrada & Data e hora de entrada & DATETIME & Simples & RD19\\
+    data\_\allowbreak hora\_\allowbreak alta & Data e hora de alta, vazia enquanto o animal está internado & DATETIME & Simples, opcional & RD19\\
+    \rowcolor[gray]{0.95}motivo & Razão do internamento & VARCHAR(200) & Simples & RD19\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Jaula}}\\*[2pt]
+    id\_\allowbreak jaula & Número da jaula & INT & Identificador & RD20\\*
+    \rowcolor[gray]{0.95}tipo & Pequena, média, grande ou isolamento & VARCHAR(20) & Simples & RD20\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Cirurgia}}\\*[2pt]
+    id\_\allowbreak cirurgia & Número da cirurgia & INT & Identificador & RD26\\*
+    \rowcolor[gray]{0.95}data\_\allowbreak hora & Dia e hora marcados & DATETIME & Simples & RD26\\
+    duracao\_\allowbreak prevista & Duração em minutos & INT & Simples & RD26\\
+    \rowcolor[gray]{0.95}tipo & Tipo de cirurgia, por exemplo esterilização & VARCHAR(50) & Simples & RD26\\
+    descricao & O que vai ser ou foi feito & TEXT & Simples & RD26\\
+    \rowcolor[gray]{0.95}tipo\_\allowbreak anestesia & Tipo de anestesia & VARCHAR(50) & Simples & RD26\\
+    estado & Marcada, realizada ou cancelada & VARCHAR(20) & Simples & RD26\\
+    \rowcolor[gray]{0.95}observacoes & Notas do veterinário & TEXT & Simples, opcional & RD26\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Serviço}}\\*[2pt]
+    id\_\allowbreak servico & Código do serviço & INT & Identificador & RD22\\*
+    \rowcolor[gray]{0.95}designacao & Nome do serviço & VARCHAR(100) & Simples & RD22\\
+    preco & Preço atual, em euros, sem IVA & DECIMAL(8,2) & Simples & RD22\\
+    \rowcolor[gray]{0.95}taxa\_\allowbreak iva & Taxa em vigor, em percentagem & DECIMAL(4,2) & Simples & RD24\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Fatura}}\\*[2pt]
+    id\_\allowbreak fatura & Número sequencial da fatura & INT & Identificador & RD23\\*
+    \rowcolor[gray]{0.95}data & Data de emissão & DATE & Simples & RD23\\
+    estado & Emitida, parcialmente paga, paga ou anulada & VARCHAR(20) & Simples & RD23, RD35\\
+    \rowcolor[gray]{0.95}valor\_\allowbreak total & Soma dos valores das linhas, com IVA & DECIMAL(8,2) & Derivado & RD23, RD24\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Linha de Fatura}}\\*[2pt]
+    num\_\allowbreak linha & Posição da linha na fatura & INT & Chave parcial & Decisão de modelação\\*
+    \rowcolor[gray]{0.95}quantidade & Unidades cobradas & INT & Simples & RD24\\
+    preco\_\allowbreak unitario & Preço por unidade na data da fatura, em euros, sem IVA & DECIMAL(8,2) & Simples & RD24\\
+    \rowcolor[gray]{0.95}taxa\_\allowbreak iva & Taxa aplicada na data da fatura, em percentagem & DECIMAL(4,2) & Simples & RD24\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Pagamento}}\\*[2pt]
+    id\_\allowbreak pagamento & Identificador do pagamento & INT & Identificador & Decisão de modelação\\*
+    \rowcolor[gray]{0.95}data & Data do pagamento & DATE & Simples & RD25\\*
+    valor & Valor entregue, em euros & DECIMAL(8,2) & Simples & RD25\\*
+    \rowcolor[gray]{0.95}metodo & Multibanco, MB Way ou numerário & VARCHAR(20) & Simples & RD25\\
+\end{longtable}}
+
+Três relacionamentos têm também atributos próprios, apresentados na
+Tabela~\ref{tab:atributos-relacionamentos}.
+
+{\small\setstretch{1.1}\setlength{\extrarowheight}{2pt}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.155\textwidth}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}p{0.165\textwidth}>{\raggedright\arraybackslash}p{0.145\textwidth}>{\raggedright\arraybackslash}p{0.12\textwidth}}
+\caption{Atributos dos relacionamentos.}\label{tab:atributos-relacionamentos}\\
+    \toprule
+    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Tipo} & \textbf{Requisitos}\\
+    \midrule
+\endfirsthead
+    \toprule
+    \textbf{Atributo} & \textbf{Descrição} & \textbf{Domínio} & \textbf{Tipo} & \textbf{Requisitos}\\
+    \midrule
+\endhead
+    \bottomrule
+\endfoot
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{prescreve (Consulta -- Medicamento)}}\\*[2pt]
+    dose & Quantidade a dar de cada vez & VARCHAR(50) & Simples & RD12\\*
+    \rowcolor[gray]{0.95}frequencia & De quanto em quanto tempo se dá & VARCHAR(50) & Simples & RD12\\
+    duracao & Duração do tratamento, em dias & INT & Simples & RD12\\
+    \rowcolor[gray]{0.95}quantidade & Unidades dispensadas pela farmácia da clínica & INT & Simples, opcional & RD12\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{participa em (Funcionário -- Cirurgia)}}\\*[2pt]
+    funcao & Papel desempenhado, por exemplo anestesista ou assistente & VARCHAR(50) & Simples & RD27\\
+    \addlinespace[8pt]
+    \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{usa (Cirurgia -- Lote)}}\\*[2pt]
+    quantidade & Unidades gastas na cirurgia & INT & Simples & RD28\\
+\end{longtable}}
+
+Quase todas as entidades têm nos requisitos um número ou um código que as
+identifica. O turno, a vacinação e o pagamento não têm, e o número do lote é
+dado pelo fabricante, por isso pode repetir-se. Nestes quatro casos foi criado
+um identificador próprio. A linha de fatura é uma entidade fraca: o número da
+linha recomeça em cada fatura, por isso só a identifica em conjunto com o número
+da fatura.
+
+O preço e a taxa de IVA existem no serviço e no medicamento e também na linha de
+fatura, mas não representam o mesmo. Nos primeiros está o valor em vigor, que
+pode mudar, e na linha fica o valor que foi cobrado, para que as faturas antigas
+não se alterem.
+
+Há dois atributos derivados: a data da próxima dose, calculada a partir da data
+da vacinação e do intervalo de reforço da vacina (RD33), e o valor total da
+fatura, calculado a partir das suas linhas.
 
 \section{Apresentação e Explicação do Diagrama ER Produzido}
 \begin{instrucoes}

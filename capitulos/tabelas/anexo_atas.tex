@@ -28,11 +28,11 @@ e RM9 foram retirados na reunião de validação (Ata n.º 6).
   \item Para gerir a clínica precisa do total faturado por mês e por serviço em cada ano, do número de consultas de cada veterinário por mês, dos cinco medicamentos mais prescritos num período e dos dez tutores com maior valor faturado no ano. (RM11, RM12, RM13, RM15)
   \item Só os veterinários podem registar consultas, diagnósticos, prescrições, cirurgias e internamentos. (RC1)
   \item Os enfermeiros registam as vacinações e consultam o histórico clínico, as cirurgias e os internamentos, mas não alteram consultas, diagnósticos nem prescrições. (RC8)
-  \item A receção gere tutores, animais, marcações, faturas e pagamentos, mas não pode alterar dados clínicos. As alergias e o peso dos animais só podem ser alterados pelos veterinários. (RC3)
+  \item A receção gere tutores, animais, espécies, raças, marcações, faturas e pagamentos, mas não pode alterar dados clínicos. As alergias dos animais só podem ser alteradas pelos veterinários. (RC3)
   \item O responsável de stock gere medicamentos, lotes e fornecedores. Por confidencialidade, não pode ver dados clínicos nem dados dos tutores. (RC4)
-  \item A diretora quer poder consultar toda a informação e ser a única a gerir funcionários, serviços, jaulas, espécies, raças e a escala de turnos. É também ela que define todos os preços, incluindo o preço de venda dos medicamentos. (RC5)
-  \item Uma fatura emitida nunca pode ser apagada, só anulada. (RC6)
-  \item Os animais falecidos ou transferidos e os funcionários inativos não devem ser apagados, para não se perder o histórico. (RC7)
+  \item A diretora quer poder consultar toda a informação e ser a única a gerir funcionários, serviços, jaulas e a escala de turnos. É também ela que define todos os preços, incluindo o preço de venda dos medicamentos. (RC5)
+  \item Ninguém deve poder apagar uma fatura emitida. Se houver um engano, a fatura é anulada. (RC6)
+  \item Ninguém deve poder apagar os animais falecidos ou transferidos nem os funcionários inativos, para não se perder o histórico. (RC7)
   \item Não se devem criar marcações para animais que já não estão ativos. (RD9)
   \item Quando uma consulta termina, o diagnóstico, as prescrições, a saída do stock e a fatura devem ficar registados de uma só vez, ou então nada fica registado. Hoje é frequente uma destas partes ficar esquecida. (RM18)
   \item Os salários e a contabilidade ficam fora do sistema, porque são tratados por um gabinete de contabilidade externo, com software próprio.
@@ -76,9 +76,9 @@ e RM9 foram retirados na reunião de validação (Ata n.º 6).
     \bottomrule
 \end{tabular}\par
 \begin{itemize}[itemsep=2pt,parsep=0pt]
-  \item A ficha de cada animal tem um número, o nome, a data de nascimento, o sexo, o peso atual, o número de microchip e as alergias conhecidas. Indica também se o animal está ativo, se faleceu ou se foi transferido para outra clínica. (RD3)
+  \item A ficha de cada animal tem um número, o nome, a data de nascimento, o sexo, o número de microchip e as alergias conhecidas. Indica também se o animal está ativo, se faleceu ou se foi transferido para outra clínica. (RD3)
   \item O número de microchip é único, mas nem todos os animais têm microchip. (RD3)
-  \item Cada animal tem uma raça e cada raça é de uma única espécie. Quando a raça não é conhecida, escreve-se «Sem raça definida». (RD4)
+  \item Cada animal tem uma raça e cada raça é de uma única espécie. Quando a raça não é conhecida ou não se aplica, escreve-se «Sem raça definida». (RD4)
   \item Além de cães e gatos, atendem coelhos, aves e répteis. As espécies e as raças deviam vir de uma lista com um identificador e uma designação, porque hoje a mesma raça aparece escrita de várias maneiras. (RD5)
   \item Cada consulta tem um número, a data e a hora, o tipo (rotina, urgência ou controlo), o peso, a temperatura, as observações e o diagnóstico. (RD10)
   \item As análises e as desparasitações feitas são escritas nas observações da consulta. (RD10)
@@ -109,7 +109,7 @@ e RM9 foram retirados na reunião de validação (Ata n.º 6).
     \bottomrule
 \end{tabular}\par
 \begin{itemize}[itemsep=2pt,parsep=0pt]
-  \item As vacinas só podem ser administradas por veterinários ou enfermeiros. (RC2)
+  \item Só os veterinários e os enfermeiros podem registar vacinações. (RC2)
   \item De cada vacinação regista-se a data, o animal, a vacina, o lote, quem a administrou e a data prevista para a próxima dose. (RD18)
   \item A data da próxima dose conta-se a partir do intervalo de reforço da vacina. Hoje é calculada à mão e gostava que fosse o sistema a calculá-la. (RD33)
   \item A próxima dose só fica escrita no boletim, que vai com o tutor. A clínica não sabe que animais têm vacinas em atraso e precisa dessa lista, com o contacto do tutor, para o poder avisar. Quer ver também as doses previstas para os próximos 30 dias, para avisar a tempo. (RM4)
@@ -156,7 +156,6 @@ e RM9 foram retirados na reunião de validação (Ata n.º 6).
 \begin{itemize}[itemsep=2pt,parsep=0pt]
   \item O responsável de stock notou que faltava baixar o stock dos medicamentos usados nas cirurgias. A regra passa a incluí-los. (RD31)
   \item O veterinário lembrou que a data de nascimento pode ser só aproximada, como nos animais adotados. (RD3)
-  \item A diretora clínica também dá consultas e faz cirurgias. Passa a ser registada como veterinária, com acessos próprios de gestão. (RD7, RC5)
   \item O responsável de stock não pode ver as prescrições por tutor. Em vez disso, pode ver a lista dos medicamentos mais prescritos, sem identificar os tutores. (RC4, RM13)
   \item As encomendas e os registos de acompanhamento dos internados não são essenciais e são retirados, por decisão da diretora. Em vez das encomendas, cada lote passa a indicar o fornecedor que o entregou. (RD14)
 \end{itemize}
