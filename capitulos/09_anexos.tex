@@ -19,16 +19,11 @@ mas que são importantes para o entendimento do projeto desenvolvido.]
 
 \section*{Anexo B -- Inquérito aos Tutores}
 \addcontentsline{toc}{section}{Anexo B -- Inquérito aos Tutores}
-\input{capitulos/tabelas/anexo_inquerito}
+{\renewcommand{\thetable}{B.\arabic{table}}\setcounter{table}{0}% tabela do Anexo B
+\input{capitulos/tabelas/anexo_inquerito}}
 
-\section*{Anexo C -- Diagrama de Gantt}
-\addcontentsline{toc}{section}{Anexo C -- Diagrama de Gantt}
-\begin{instrucoes}
-[Diagrama de Gantt completo (cap.~2, Plano de Execução do Projeto).]
-\end{instrucoes}
-
-\section*{Anexo D -- Scripts SQL}
-\addcontentsline{toc}{section}{Anexo D -- Scripts SQL}
+\section*{Anexo C -- Scripts SQL}
+\addcontentsline{toc}{section}{Anexo C -- Scripts SQL}
 \begin{instrucoes}
 [Scripts de criação, povoamento, vistas, interrogações, índices, programação
 e utilizadores (cap.~6). Exemplo:
@@ -38,8 +33,8 @@ e utilizadores (cap.~6). Exemplo:
 % -----------------------------------------------------------------------------
 %  Declaração de integridade (exigida no ponto "Código de Conduta" do enunciado)
 % -----------------------------------------------------------------------------
-\section*{Anexo E -- Declaração de Integridade}
-\addcontentsline{toc}{section}{Anexo E -- Declaração de Integridade}
+\section*{Anexo D -- Declaração de Integridade}
+\addcontentsline{toc}{section}{Anexo D -- Declaração de Integridade}
 
 Os autores do presente trabalho declaram que agiram com integridade e que não
 recorreram a práticas de plágio, nem a qualquer forma de uso indevido,
@@ -54,8 +49,8 @@ processo de elaboração deste trabalho.
 %  (iii) tipo de contributo e grau de revisão/validação crítica pelo grupo.
 %  Fonte: registo_ia.md -- manter atualizado até à entrega.
 % -----------------------------------------------------------------------------
-\section*{Anexo F -- Declaração de Utilização de Ferramentas de IA}
-\addcontentsline{toc}{section}{Anexo F -- Declaração de Utilização de Ferramentas de IA}
+\section*{Anexo E -- Declaração de Utilização de Ferramentas de IA}
+\addcontentsline{toc}{section}{Anexo E -- Declaração de Utilização de Ferramentas de IA}
 
 Em cumprimento do enunciado do trabalho prático, o grupo declara as
 ferramentas de Inteligência Artificial utilizadas, as fases do trabalho em
@@ -134,7 +129,7 @@ valor estatístico real.
   \item \textbf{Formatação e estruturação do relatório}
   \begin{itemize}
     \item \textbf{Contributo da ferramenta:} Formatação do relatório em LaTeX, convertendo o
-ficheiro Word fornecido pelo grupo com o projecto atual e o template fornecido pelos docentes para o
+ficheiro Word fornecido pelo grupo com o projeto atual e o template fornecido pelos docentes para o
 projeto final. Incluiu a
 estruturação dos capítulos e secções, a organização de tabelas,
 figuras e anexos e a uniformização da apresentação gráfica do

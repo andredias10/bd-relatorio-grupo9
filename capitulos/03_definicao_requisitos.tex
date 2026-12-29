@@ -49,7 +49,7 @@ entrevistas, os principais temas abordados em cada uma e os requisitos que
 delas resultaram.
 
 \begin{table}[H]
-  \centering
+  \centering\setstretch{1.15}
   \caption{Entrevistas de levantamento de requisitos.}
   \label{tab:entrevistas}
   \small
@@ -107,7 +107,7 @@ de escolha (Tabela~\ref{tab:inquerito}), para ser respondido em poucos
 minutos. O questionário e os resultados completos encontram-se no Anexo~B.
 
 \begin{table}[H]
-  \centering
+  \centering\setstretch{1.15}
   \caption{Perguntas do inquérito aos tutores.}
   \label{tab:inquerito}
   \small
@@ -200,7 +200,7 @@ Os requisitos de descrição indicam os dados que o sistema tem de guardar sobre
 cada elemento da clínica, as ligações entre eles e as regras que os dados têm de
 cumprir. São a base do modelo conceptual do
 Capítulo~\ref{cap:modelacao-conceptual}. As regras que não se conseguem
-representar no diagrama, como as dos requisitos RD31 a RD39, são garantidas na
+representar no diagrama, como as dos requisitos RD31, RD32 e RD34 a RD39, são garantidas na
 implementação física, com restrições e gatilhos.
 
 \input{capitulos/tabelas/requisitos_rd}
@@ -242,11 +242,11 @@ algumas anomalias, apresentadas na Tabela~\ref{tab:anomalias} juntamente com a
 ação corretiva tomada em cada caso.
 
 \begin{table}[H]
-  \centering
+  \centering\setstretch{1.15}
   \caption{Anomalias encontradas na validação dos requisitos e ações corretivas.}
   \label{tab:anomalias}
   \small
-  \begin{tabular}{p{0.44\textwidth}p{0.44\textwidth}}
+  \begin{tabular}{p{0.47\textwidth}p{0.45\textwidth}}
     \toprule
     \textbf{Anomalia} & \textbf{Ação corretiva}\\
     \midrule
@@ -256,7 +256,7 @@ ação corretiva tomada em cada caso.
     O RD31 passou a incluir os medicamentos usados nas cirurgias, registados
     com o lote e a quantidade (RD28).\\
     \midrule
-    A data de nascimento do animal estava como obrigatória, mas o veterinário
+    O requisito pedia a data de nascimento exata do animal, mas o veterinário
     lembrou que, em muitos animais adotados, só se conhece a idade
     aproximada. &
     O RD3 passou a indicar que a data de nascimento pode ser aproximada.\\

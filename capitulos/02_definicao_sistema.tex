@@ -166,11 +166,12 @@ para a clínica. Ainda assim, o sistema tem alguns custos: o equipamento e os
 custos anuais de funcionamento. Do lado dos
 ganhos, a equipa estimou o que a clínica perde hoje com a forma
 como trabalha. Para não exagerar os ganhos, usaram-se sempre hipóteses
-prudentes. A Tabela~\ref{tab:viabilidade} resume os valores e a forma como
+prudentes. Todos os valores são estimativas feitas pela equipa, e não valores
+exatos: servem para perceber se o projeto compensa. A Tabela~\ref{tab:viabilidade} resume os valores e a forma como
 cada um foi estimado.
 
 \begin{table}[H]
-  \centering
+  \centering\setstretch{1.15}
   \caption{Estimativa dos custos e ganhos do SBD.}
   \label{tab:viabilidade}
   \small
@@ -212,15 +213,45 @@ ganho.
 
 As 2500 fichas em papel não têm de ser passadas todas de uma vez: a ficha de
 cada animal é passada para o sistema na sua visita seguinte à clínica, e as
-antigas continuam no arquivo até lá. Só os contactos dos tutores e as datas dos
-próximos reforços de vacinas são passados logo no início, para que os avisos
-funcionem desde o primeiro dia. Assim, não é preciso contratar ninguém
-para esse trabalho, que é feito pela receção nas horas mais calmas, embora as
-primeiras visitas demorem um pouco mais.
+antigas continuam no arquivo até lá. O mesmo acontece com as vacinas: a partir
+do momento em que uma vacina é registada no sistema, a data do próximo reforço
+é calculada automaticamente e o tutor pode ser avisado. Assim, não é preciso
+contratar ninguém para esse trabalho, que é feito pela equipa da clínica,
+embora as primeiras visitas demorem um pouco mais.
 
-Feitas as contas, os ganhos anuais (4350\,€) menos os custos anuais (860\,€)
-dão um ganho líquido de cerca de 3490\,€ por ano, o que paga o investimento
-inicial de 1942\,€ em cerca de sete meses. Há ainda um ganho que não entra
+Os ganhos não são iguais desde o início. O aviso de um reforço só pode ser
+feito depois de a vacina anterior estar registada no sistema, o que, numa vacina
+anual, demora cerca de um ano. Por isso, considerou-se que no primeiro ano não há
+nenhum ganho com as vacinas. É também nesse ano que se paga o equipamento. A
+Tabela~\ref{tab:retorno} mostra a evolução nos três primeiros anos.
+
+\begin{table}[H]
+  \centering\setstretch{1.15}
+  \caption{Estimativa do resultado nos três primeiros anos.}
+  \label{tab:retorno}
+  \small
+  \begin{tabular}{p{0.40\textwidth}rrr}
+    \toprule
+    \textbf{Item} & \textbf{1.º ano} & \textbf{2.º ano} & \textbf{3.º ano}\\
+    \midrule
+    Investimento inicial & $-$1942\,€ & 0\,€ & 0\,€\\
+    Custos anuais & $-$860\,€ & $-$860\,€ & $-$860\,€\\
+    Reforços de vacinas recuperados & 0\,€ & 3000\,€ & 3000\,€\\
+    Produtos fora de validade & 600\,€ & 600\,€ & 600\,€\\
+    Faturas esquecidas que passam a ser cobradas & 750\,€ & 750\,€ & 750\,€\\
+    \midrule
+    \textbf{Resultado do ano} & \textbf{$-$1452\,€} & \textbf{3490\,€} & \textbf{3490\,€}\\
+    \textbf{Saldo acumulado} & \textbf{$-$1452\,€} & \textbf{2038\,€} & \textbf{5528\,€}\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Segundo esta estimativa, a clínica tem um prejuízo de 1452\,€ no primeiro ano,
+por causa da compra do equipamento. Esse valor é recuperado no segundo ano, ao fim
+de cerca de cinco meses, e a partir daí o sistema dá um ganho de cerca de
+3490\,€ por ano.
+
+Há ainda um ganho que não entra
 nestas contas, mas que pesa no dia a dia: hoje, encontrar e consultar a ficha
 de um animal demora, em média, cerca de quatro minutos. Nos dias com 20
 consultas, são 80 minutos à procura de papéis, o que pode chegar a cerca de 40
@@ -258,11 +289,11 @@ entrevistas de levantamento de requisitos e validar os resultados
 perfis de utilizador da base de dados.
 
 \begin{table}[H]
-  \centering
+  \centering\setstretch{1.15}
   \caption{Pessoal interno da clínica envolvido no projeto.}
   \label{tab:pessoal}
   \small
-  \begin{tabular}{p{0.20\textwidth}cp{0.20\textwidth}p{0.42\textwidth}}
+  \begin{tabular}{p{0.19\textwidth}cp{0.18\textwidth}p{0.48\textwidth}}
     \toprule
     \textbf{Função} & \textbf{N.º} & \textbf{Representante} & \textbf{O que faz no sistema}\\
     \midrule
@@ -311,19 +342,48 @@ consultórios e na farmácia.
 
 \section{Plano de Execução do Projeto}
 \label{sec:plano}
-\begin{instrucoes}
-[Apresentação e explicação do planeamento das fases de execução do projeto,
-apresentando um diagrama de Gantt do projeto que ilustre detalhadamente a
-forma como as diversas etapas do projeto vão ser realizadas, associando os
-seus diversos atores. Justificar os períodos de tempo definidos para cada
-tarefa.]
-\end{instrucoes}
+O projeto foi planeado em sete fases, entre 5 de outubro de 2026 e 2 de janeiro
+de 2027. As seis primeiras seguem a ordem do desenvolvimento de uma base de
+dados: cada uma parte do resultado da anterior e só começa depois de esta ser
+aprovada pela diretora clínica. A sétima, a escrita do relatório, acompanha todo
+o projeto, para que as decisões fiquem escritas quando são tomadas. O plano foi
+apresentado à diretora clínica no fim da primeira fase, para acordar os prazos e
+as datas em que a sua participação era necessária. A
+Tabela~\ref{tab:fases} apresenta o tempo previsto para cada fase e a sua
+justificação.
 
-% Exemplo de figura (colocar o ficheiro na pasta imagens/):
-% \begin{figure}[H]
-%   \centering
-%   \includegraphics[width=\textwidth]{diagrama-gantt}
-%   \caption{Diagrama de Gantt do projeto.}
-%   \label{fig:gantt}
-% \end{figure}
-% Referência no texto: ver Figura~\ref{fig:gantt}.
+\begin{table}[H]
+  \centering\setstretch{1.15}
+  \caption{Fases do projeto e tempo previsto.}
+  \label{tab:fases}
+  \small
+  \begin{tabular}{>{\raggedright\arraybackslash}p{0.23\textwidth}lp{0.115\textwidth}p{0.39\textwidth}}
+    \toprule
+    \textbf{Fase} & \textbf{Período} & \textbf{Duração} & \textbf{Justificação do tempo}\\
+    \midrule
+    1. Definição do sistema & 05/10 a 16/10 & 2 semanas & Conhecer a clínica e os seus problemas; reunião inicial a 14/10.\\
+    2. Levantamento de requisitos & 19/10 a 30/10 & 2 semanas & Depende da disponibilidade do pessoal e do tempo de resposta ao inquérito.\\
+    3. Análise e validação dos requisitos & 02/11 a 06/11 & 1 semana & Os dados já estão recolhidos; falta organizá-los, corrigi-los e aprová-los.\\
+    4. Modelação conceptual & 09/11 a 27/11 & 3 semanas & É a mais longa, porque um erro aqui passa para todas as fases seguintes.\\
+    5. Modelação lógica & 30/11 a 11/12 & 2 semanas & Parte de um modelo já validado; o tempo é sobretudo para normalizar e validar.\\
+    6. Implementação em MySQL & 14/12 a 29/12 & 2,5 semanas & Tem muitas tarefas, mas várias podem ser feitas ao mesmo tempo por pessoas diferentes.\\
+    7. Relatório & 05/10 a 02/01 & 13 semanas & É escrito ao longo do projeto; os últimos dias ficam para a revisão final e a entrega.\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Cada fase foi dividida em tarefas, atribuídas aos cinco elementos da equipa de
+forma a que todos participem em todas as fases do projeto. As entrevistas, as
+validações e a escrita do relatório são tarefas de todos. A
+Figura~\ref{fig:gantt} mostra o diagrama de Gantt, com o período previsto para
+cada tarefa e quem a tem a seu cargo. As tarefas que se sobrepõem dentro da mesma
+fase são as que podem avançar em paralelo. Por exemplo, as interrogações podem ser
+escritas enquanto o povoamento ainda está a ser feito.
+
+% TODO: trocar as letras pelos nomes (aqui e em modelos/plano_gantt.xlsx).
+\begin{figure}[H]
+  \centering
+  \input{capitulos/tabelas/gantt}
+  \caption[Diagrama de Gantt do projeto.]{Diagrama de Gantt do projeto (* com a participação do pessoal da clínica).}
+  \label{fig:gantt}
+\end{figure}
