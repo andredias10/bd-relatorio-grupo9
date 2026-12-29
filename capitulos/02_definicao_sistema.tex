@@ -149,8 +149,7 @@ observações da consulta.
 
 Antes de avançar, a equipa analisou com a diretora clínica se o projeto era
 viável, do ponto de vista técnico, económico, operacional e temporal. Para que
-esta análise não ficasse só em ideias gerais, os ganhos foram estimados com
-base nos números da própria clínica.
+esta análise não ficasse só em ideias gerais, foram estimados os custos e os ganhos do sistema.
 
 \textbf{Viabilidade técnica.} O volume de dados da clínica é pequeno para um
 SBD relacional: cerca de 2500 animais, perto de 6400 consultas por ano e
@@ -165,7 +164,7 @@ dados.
 são gratuitos, e o desenvolvimento é feito pela equipa de alunos, sem custos
 para a clínica. Ainda assim, o sistema tem alguns custos: o equipamento e os
 custos anuais de funcionamento. Do lado dos
-ganhos, a equipa estimou com a diretora o que a clínica perde hoje com a forma
+ganhos, a equipa estimou o que a clínica perde hoje com a forma
 como trabalha. Para não exagerar os ganhos, usaram-se sempre hipóteses
 prudentes. A Tabela~\ref{tab:viabilidade} resume os valores e a forma como
 cada um foi estimado.
@@ -180,10 +179,11 @@ cada um foi estimado.
     \textbf{Item} & \textbf{Como foi estimado} & \textbf{Valor}\\
     \midrule
     \multicolumn{3}{l}{\textit{Custos iniciais (uma vez)}}\\
-    Servidor da base de dados & Dell PowerEdge T150 (Xeon E-2334, 16\,GB), preço com IVA num revendedor português & 1387\,€\\
-    Unidade de alimentação ininterrupta & APC Back-UPS Pro 1500\,VA, preço com IVA num revendedor português & 555\,€\\
+    Servidor da base de dados & Dell PowerEdge T150 (Xeon E-2334, 16\,GB), preço aproximado com IVA & 1387\,€\\
+    Unidade de alimentação ininterrupta & APC Back-UPS Pro 1500\,VA, preço aproximado com IVA & 555\,€\\
     Cópias de segurança & Guardadas diariamente noutro computador da clínica & 0\,€\\
     Formação do pessoal & Dada pela equipa de desenvolvimento & 0\,€\\
+    Passagem das fichas em papel & Feita aos poucos pela equipa da clínica, na visita seguinte de cada animal & 0\,€\\
     \textbf{Total} & & \textbf{1942\,€}\\
     \midrule
     \multicolumn{3}{l}{\textit{Custos anuais}}\\
@@ -192,28 +192,35 @@ cada um foi estimado.
     \textbf{Total} & & \textbf{860\,€}\\
     \midrule
     \multicolumn{3}{l}{\textit{Ganhos anuais}}\\
-    Reforços de vacinas recuperados & 450 reforços perdidos por ano; os avisos recuperam um terço (150) $\times$ 20\,€ de margem por vacina & 3000\,€\\
+    Reforços de vacinas recuperados & 450 reforços perdidos por ano; os avisos recuperam um terço (150) $\times$ 20\,€ de margem por vacina, sem IVA & 3000\,€\\
     Produtos fora de validade & Metade dos 1200\,€ deitados fora por ano; o resto são produtos que expiram mesmo com aviso, por não serem precisos a tempo & 600\,€\\
-    Faturas esquecidas que passam a ser cobradas & Os 1500\,€ por ano em faturas que hoje ficam esquecidas passam a aparecer na lista de faturas por pagar & 1500\,€\\
-    \textbf{Total} & & \textbf{5100\,€}\\
+    Faturas esquecidas que passam a ser cobradas & Metade dos 1500\,€ que ficam esquecidos por ano; as faturas passam a aparecer na lista das que estão por pagar, mas nem todos os tutores vão pagar & 750\,€\\
+    \textbf{Total} & & \textbf{4350\,€}\\
     \bottomrule
   \end{tabular}
 \end{table}
 
-Os valores de partida foram dados pela diretora clínica. Todos os
-anos, cerca de 1800 reforços de vacinas deviam ser feitos, mas a diretora
-estima que um em cada quatro fica por fazer porque o tutor se esquece, o que dá cerca de 450
+Todos os anos, cerca de 1800 reforços de vacinas deviam ser feitos, mas
+estima-se que um em cada quatro fique por fazer porque o tutor se esquece, o que dá cerca de 450
 reforços perdidos. Com os avisos do sistema, nem todos estes tutores vão
 voltar, mas estima-se que um terço o faça: os reforços por fazer baixam de 450
 para cerca de 300 por ano, ou seja, recuperam-se 150. Como cada vacina custa à clínica cerca de 10\,€ e é cobrada
-a cerca de 30\,€, o ganho de cada reforço recuperado é a margem de 20\,€, e
+a cerca de 30\,€, ambos sem IVA, o ganho de cada reforço recuperado é a margem de 20\,€, e
 não o preço total. Os 1200\,€ em produtos fora de validade e os 1500\,€ em
-faturas esquecidas são valores médios dos últimos anos, retirados das contas
-da clínica.
+faturas esquecidas são também estimativas, das quais só se contou metade como
+ganho.
 
-Feitas as contas, os ganhos anuais (5100\,€) menos os custos anuais (860\,€)
-dão um ganho líquido de cerca de 4240\,€ por ano, o que paga o investimento
-inicial de 1942\,€ em menos de seis meses. Há ainda um ganho que não entra
+As 2500 fichas em papel não têm de ser passadas todas de uma vez: a ficha de
+cada animal é passada para o sistema na sua visita seguinte à clínica, e as
+antigas continuam no arquivo até lá. Só os contactos dos tutores e as datas dos
+próximos reforços de vacinas são passados logo no início, para que os avisos
+funcionem desde o primeiro dia. Assim, não é preciso contratar ninguém
+para esse trabalho, que é feito pela receção nas horas mais calmas, embora as
+primeiras visitas demorem um pouco mais.
+
+Feitas as contas, os ganhos anuais (4350\,€) menos os custos anuais (860\,€)
+dão um ganho líquido de cerca de 3490\,€ por ano, o que paga o investimento
+inicial de 1942\,€ em cerca de sete meses. Há ainda um ganho que não entra
 nestas contas, mas que pesa no dia a dia: hoje, encontrar e consultar a ficha
 de um animal demora, em média, cerca de quatro minutos. Nos dias com 20
 consultas, são 80 minutos à procura de papéis, o que pode chegar a cerca de 40
