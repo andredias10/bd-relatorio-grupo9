@@ -4,35 +4,159 @@
 \chapter{Modelação Lógica}
 \label{cap:modelacao-logica}
 
-\section{Construção e Validação do Modelo de Dados Lógico}
-\begin{instrucoes}
-[Descrição do processo de construção e validação do modelo lógico, com
-referência à ferramenta adotada.]
-\end{instrucoes}
+\section{Apresentação da Abordagem de Modelação e Validação Realizadas}
+\label{sec:abordagem-logica}
+
+A passagem do modelo conceptual (Capítulo~\ref{cap:modelacao-conceptual}) para o modelo lógico relacional foi efetuada seguindo as regras de conversão padrão propostas por \textcite{connolly2015}, tendo em vista a implementação no SGBD relacional MySQL. O processo abrangeu a transformação das entidades fortes e fracas em relações, o tratamento de atributos compostos e multivalorados, a omissão de atributos derivados e o mapeamento de todos os relacionamentos (1:1, 1:N e N:M) através de chaves estrangeiras ou tabelas de associação.
+
+Para a representação gráfica do modelo lógico utilizou-se o \textbf{MySQL Workbench}, adotando a notação \textit{Crow's Foot} (Pé de Galinha). A partir da estrutura das relações, foram verificadas as restrições de integridade de entidade e referencial, bem como a definição dos tipos de dados e das regras de nulidade antes da geração do esquema físico. Por fim, o modelo foi validado de duas formas complementares: através do processo de normalização até à Terceira Forma Normal (Secção~\ref{sec:normalizacao}) e através da tradução de um conjunto representativo de requisitos de manipulação para expressões em álgebra relacional (Secção~\ref{sec:validacao-ar}).
 
 \section{Apresentação e Explicação do Modelo Lógico Produzido}
-\begin{instrucoes}
-[Apresentação do esquema relacional final, com explicação de cada tabela.]
+\label{sec:modelo-logico-produzido}
 
-Apresentação do processo de conversão realizado, expondo e justificando a
-origem de cada uma das tabelas que foram criadas. Apresentação do modelo
-lógico produzido.
-\end{instrucoes}
+Da aplicação das regras de conversão ER para o modelo relacional às 19 entidades e 30 relacionamentos do diagrama conceptual (Secção~\ref{sec:diagrama-er}), resultou um esquema lógico composto por \textbf{24 relações (tabelas)}. A Figura~\ref{fig:modelo_logico} apresenta o diagrama relacional produzido no \textbf{MySQL Workbench}.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{imagens/modelo_logico.png}
+    \caption{Modelo lógico relacional do sistema VetMinho (MySQL Workbench).}
+    \label{fig:modelo_logico}
+\end{figure}
+
+De seguida apresenta-se o esquema relacional final, onde as chaves primárias (\textit{PK}) se encontram a \textbf{\underline{negrito sublinhado}}, as chaves estrangeiras (\textit{FK}) a \textit{itálico} e os atributos opcionais (\texttt{NULL}) assinalados com~\textsuperscript{?}:
+
+\begin{itemize}
+    \item \textbf{Clientes e animais:}
+    \begin{itemize}
+        \item \texttt{Tutor}(\textbf{\underline{id\_tutor}}, nome, nif, rua, codigo\_postal, localidade, email\textsuperscript{?}) --- \texttt{nif} é \texttt{UNIQUE}. A \textit{morada} composta foi decomposta em três atributos simples.
+        \item \texttt{Tutor\_Telefone}(\textbf{\underline{\textit{id\_tutor}}}, \textbf{\underline{telefone}}) --- resulta do atributo multivalorado \textit{telefone} de \textit{Tutor}.
+        \item \texttt{Especie}(\textbf{\underline{id\_especie}}, designacao)
+        \item \texttt{Raca}(\textbf{\underline{id\_raca}}, designacao, \textit{id\_especie})
+        \item \texttt{Animal}(\textbf{\underline{id\_animal}}, nome, data\_nascimento, sexo, microchip\textsuperscript{?}, estado, \textit{id\_tutor}, \textit{id\_raca}) --- \texttt{microchip} é \texttt{UNIQUE}.
+        \item \texttt{Animal\_Alergia}(\textbf{\underline{\textit{id\_animal}}}, \textbf{\underline{alergia}}) --- resulta do atributo multivalorado \textit{alergia} de \textit{Animal}.
+    \end{itemize}
+
+    \item \textbf{Gestão e Consultas:}
+    \begin{itemize}
+        \item \texttt{Funcionario}(\textbf{\underline{id\_funcionario}}, nome, nif, telefone, email, data\_admissao, estado, funcao, cedula\textsuperscript{?}, especialidade\textsuperscript{?}) --- \texttt{cedula} é \texttt{UNIQUE}.
+        \item \texttt{Turno}(\textbf{\underline{id\_turno}}, data\_hora\_inicio, data\_hora\_fim, \textit{id\_funcionario})
+        \item \texttt{Marcacao}(\textbf{\underline{id\_marcacao}}, data\_hora, duracao\_prevista, motivo, estado, \textit{id\_animal}, \textit{id\_funcionario})
+        \item \texttt{Consulta}(\textbf{\underline{id\_consulta}}, data\_hora, tipo, peso, temperatura, observacoes\textsuperscript{?}, diagnostico\textsuperscript{?}, \textit{id\_animal}, \textit{id\_funcionario}, \textit{id\_marcacao}\textsuperscript{?}) --- \texttt{id\_marcacao} é \texttt{UNIQUE}, garantindo a relação $1:1$ opcional com \textit{Marcação} (urgências não têm marcação).
+        \item \texttt{Prescricao}(\textbf{\underline{\textit{id\_consulta}}}, \textbf{\underline{\textit{id\_medicamento}}}, dose, frequencia, duracao, quantidade\textsuperscript{?}, \textit{id\_lote}\textsuperscript{?}) --- resulta da entidade associativa \textit{Prescrição}; \texttt{id\_lote} é opcional para os casos em que o medicamento não é dispensado pela clínica.
+    \end{itemize}
+
+    \item \textbf{Stock:}
+    \begin{itemize}
+        \item \texttt{Fornecedor}(\textbf{\underline{id\_fornecedor}}, nome, nif, telefone, email)
+        \item \texttt{Medicamento}(\textbf{\underline{id\_medicamento}}, nome\_comercial, substancia\_ativa, forma, tipo, preco\_venda, taxa\_iva, stock\_minimo, intervalo\_reforco\textsuperscript{?})
+        \item \texttt{Lote}(\textbf{\underline{id\_lote}}, num\_lote, data\_validade, data\_rececao, quantidade\_disponivel, \textit{id\_medicamento}, \textit{id\_fornecedor})
+    \end{itemize}
+
+    \item \textbf{Vacinação, Internamento e Cirurgias:}
+    \begin{itemize}
+        \item \texttt{Vacinacao}(\textbf{\underline{id\_vacinacao}}, data, \textit{id\_animal}, \textit{id\_lote}, \textit{id\_funcionario}) --- o atributo derivado \textit{data\_proxima\_dose} não é armazenado, sendo calculado a partir de \texttt{data} e do \texttt{intervalo\_reforco} da vacina.
+        \item \texttt{Jaula}(\textbf{\underline{id\_jaula}}, tipo)
+        \item \texttt{Cirurgia}(\textbf{\underline{id\_cirurgia}}, data\_hora, duracao\_prevista, tipo, descricao, tipo\_anestesia, estado, observacoes\textsuperscript{?}, \textit{id\_animal}, \textit{id\_funcionario\_resp})
+        \item \texttt{Internamento}(\textbf{\underline{id\_internamento}}, data\_hora\_entrada, data\_hora\_alta\textsuperscript{?}, motivo, \textit{id\_animal}, \textit{id\_jaula}, \textit{id\_funcionario}, \textit{id\_cirurgia}\textsuperscript{?}) --- \texttt{id\_cirurgia} é \texttt{UNIQUE}, garantindo a relação $1:1$ opcional com \textit{Cirurgia}.
+        \item \texttt{Cirurgia\_Participante}(\textbf{\underline{\textit{id\_cirurgia}}}, \textbf{\underline{\textit{id\_funcionario}}}, funcao) --- resulta do relacionamento $N:M$ \textit{participa em}.
+        \item \texttt{Cirurgia\_Lote}(\textbf{\underline{\textit{id\_cirurgia}}}, \textbf{\underline{\textit{id\_lote}}}, quantidade) --- resulta do relacionamento $N:M$ \textit{usa}.
+    \end{itemize}
+
+    \item \textbf{Faturação:}
+    \begin{itemize}
+        \item \texttt{Servico}(\textbf{\underline{id\_servico}}, designacao, preco, taxa\_iva)
+        \item \texttt{Fatura}(\textbf{\underline{id\_fatura}}, data, estado, \textit{id\_tutor}, \textit{id\_consulta}\textsuperscript{?}) --- o atributo derivado \textit{valor\_total} é obtido pela soma das respetivas linhas.
+        \item \texttt{Linha\_Fatura}(\textbf{\underline{\textit{id\_fatura}}}, \textbf{\underline{num\_linha}}, quantidade, preco\_unitario, taxa\_iva, \textit{id\_servico}\textsuperscript{?}, \textit{id\_medicamento}\textsuperscript{?}) --- entidade fraca identificada por \texttt{id\_fatura} e \texttt{num\_linha}; na implementação física será garantido que exatamente um dos campos \texttt{id\_servico} ou \texttt{id\_medicamento} é preenchido.
+        \item \texttt{Pagamento}(\textbf{\underline{id\_pagamento}}, data, valor, metodo, \textit{id\_fatura})
+    \end{itemize}
+\end{itemize}
 
 \section{Normalização de Dados}
-\begin{instrucoes}
-[Explicação da normalização aplicada ao modelo lógico.]
-\end{instrucoes}
+\label{sec:normalizacao}
+
+A normalização tem como objetivo assegurar que o esquema relacional se encontra livre de redundâncias desnecessárias e de anomalias de inserção, atualização e eliminação, seguindo o processo incremental proposto por \textcite{connolly2015}. Como o modelo lógico derivou diretamente de um diagrama Entidade-Relacionamento (ER) estruturado por áreas e devidamente revisto, as 24 relações obtidas encontram-se naturalmente na \textbf{Terceira Forma Normal (3FN)}. De seguida verifica-se o cumprimento de cada forma normal:
+
+\begin{itemize}
+    \item \textbf{Primeira Forma Normal (1FN):} Uma relação está na 1FN se todos os seus atributos forem atómicos e não existirem grupos repetitivos nem atributos multivalorados. No modelo lógico da VetMinho, o atributo composto \textit{morada} da entidade \textit{Tutor} foi decomposto em três colunas simples (\texttt{rua}, \texttt{codigo\_postal} e \texttt{localidade}). Adicionalmente, os atributos multivalorados \textit{telefone} (em \textit{Tutor}) e \textit{alergia} (em \textit{Animal}) foram separados em tabelas próprias (\texttt{Tutor\_Telefone} e \texttt{Animal\_Alergia}). Assim, todas as 24 tabelas cumprem a 1FN.
+
+    \item \textbf{Segunda Forma Normal (2FN):} Uma relação está na 2FN se estiver na 1FN e nenhum atributo não-chave depender apenas de parte da chave primária. As tabelas com chave primária simples cumprem automaticamente este requisito. Nas tabelas com chave primária composta, verifica-se que todos os atributos não-chave dependem funcionalmente da totalidade da chave:
+    \begin{itemize}
+        \item Em \texttt{Prescricao}(\textbf{\underline{id\_consulta}}, \textbf{\underline{id\_medicamento}}, dose, frequencia, duracao, quantidade, id\_lote), os dados da prescrição (\texttt{dose}, \texttt{frequencia}, \texttt{duracao}, \texttt{quantidade} e \texttt{id\_lote}) dependem simultaneamente da consulta e do medicamento prescrito.
+        \item Em \texttt{Cirurgia\_Participante}(\textbf{\underline{id\_cirurgia}}, \textbf{\underline{id\_funcionario}}, funcao), a \texttt{funcao} desempenhada depende da combinação entre a cirurgia e o funcionário.
+        \item Em \texttt{Cirurgia\_Lote}(\textbf{\underline{id\_cirurgia}}, \textbf{\underline{id\_lote}}, quantidade), a \texttt{quantidade} utilizada depende tanto da cirurgia como do lote.
+        \item Em \texttt{Linha\_Fatura}(\textbf{\underline{id\_fatura}}, \textbf{\underline{num\_linha}}, quantidade, preco\_unitario, taxa\_iva, id\_servico, id\_medicamento), todos os atributos dependem do par que identifica a linha dentro da respetiva fatura.
+    \end{itemize}
+    As tabelas \texttt{Tutor\_Telefone} e \texttt{Animal\_Alergia} são constituídas apenas por atributos chave, pelo que também se encontram na 2FN.
+
+    \item \textbf{Terceira Forma Normal (3FN):} Uma relação está na 3FN se estiver na 2FN e não existirem dependências funcionais transitivas (isto é, nenhum atributo não-chave determina outro atributo não-chave). Esta condição é garantida em todo o esquema:
+    \begin{itemize}
+        \item A espécie de um animal não é armazenada na tabela \texttt{Animal}, mas sim na tabela \texttt{Raca} (através da chave estrangeira \texttt{id\_especie}), evitando a dependência transitiva $\textit{id\_animal} \rightarrow \textit{id\_raca} \rightarrow \textit{id\_especie}$.
+        \item Os dados de contacto e identificação do fornecedor não se encontram repetidos na tabela \texttt{Lote}, existindo apenas a referência \texttt{id\_fornecedor}, o que elimina a dependência $\textit{id\_lote} \rightarrow \textit{id\_fornecedor} \rightarrow \{\textit{nome}, \textit{nif}, \textit{telefone}, \textit{email}\}$.
+        \item Os atributos derivados \textit{data\_proxima\_dose} (em \texttt{Vacinacao}) e \textit{valor\_total} (em \texttt{Fatura}) não foram materializados como colunas físicas, evitando redundância e inconsistências face aos dados de origem.
+        \item Por fim, embora os atributos \texttt{preco\_unitario} e \texttt{taxa\_iva} surjam em \texttt{Linha\_Fatura} e também em \texttt{Servico} e \texttt{Medicamento}, \textbf{não configuram uma dependência transitiva}. Nas tabelas de catálogo (\texttt{Servico} e \texttt{Medicamento}) representam o preço e a taxa em vigor no momento, ao passo que em \texttt{Linha\_Fatura} preservam o valor histórico efetivamente cobrado na data de emissão da fatura (RD24).
+    \end{itemize}
+\end{itemize}
 
 \section{Validação do Modelo com Interrogações do Utilizador}
-\begin{instrucoes}
-[Validação do modelo através da apresentação de 4-6 interrogações expressas
-em Álgebra Relacional que representem queries previamente enunciadas no
-conjunto de requisitos de manipulação estabelecidos na fase de definição de
-requisitos desenvolvida anteriormente.]
-\end{instrucoes}
+\label{sec:validacao-ar}
 
-% Exemplo de interrogação em Álgebra Relacional:
-% \[
-%   \pi_{\mathit{nome},\,\mathit{email}}\big(\sigma_{\mathit{cidade}=\text{'Braga'}}(\mathit{Cliente})\big)
-% \]
+Com o objetivo de validar a adequação e completude do modelo lógico relacional face às necessidades de informação da clínica VetMinho, traduziram-se cinco requisitos de manipulação representativos para expressões em \textbf{Álgebra Relacional}. Esta verificação permite confirmar que os atributos, as chaves e as ligações entre as 24 relações suportam eficazmente as interrogações previstas.
+
+\begin{enumerate}
+    \item \begin{samepage}
+    \textbf{Listar o nome, o microchip e o nome do tutor de todos os animais ativos da espécie ``Cão'':}
+    \[
+      \pi_{\mathit{Animal.nome},\,\mathit{microchip},\,\mathit{Tutor.nome}}\Big(
+        \sigma_{\mathit{Animal.estado}=\text{'ativo'} \;\land\; \mathit{Especie.designacao}=\mathrm{'C\tilde{a}o'}}\big(
+          \mathit{Animal} \bowtie \mathit{Tutor} \bowtie \mathit{Raca} \bowtie \mathit{Especie}
+        \big)
+      \Big)
+    \]
+    \end{samepage}
+
+    \item \begin{samepage}
+    \textbf{Obter a data, o tipo e o diagnóstico das consultas realizadas pelo veterinário com cédula profissional ``V-1234'':}
+    \[
+      \pi_{\mathit{data\_hora},\,\mathit{tipo},\,\mathit{diagnostico}}\Big(
+        \sigma_{\mathit{cedula}=\mathrm{'V\text{-}1234'}}\big(
+          \mathit{Consulta} \bowtie \mathit{Funcionario}
+        \big)
+      \Big)
+    \]
+    \end{samepage}
+
+    \item \begin{samepage}
+    \textbf{Identificar os medicamentos (nome comercial e substância ativa) prescritos numa determinada consulta (por exemplo, \texttt{id\_consulta = 10}):}
+    \[
+      \pi_{\mathit{nome\_comercial},\,\mathit{substancia\_ativa},\,\mathit{dose},\,\mathit{frequencia}}\Big(
+        \sigma_{\mathit{id\_consulta}=10}\big(
+          \mathit{Prescricao} \bowtie \mathit{Medicamento}
+        \big)
+      \Big)
+    \]
+    \end{samepage}
+
+    \item \begin{samepage}
+    \textbf{Listar o nome dos animais atualmente internados (sem data de alta) e o tipo de jaula que ocupam:}
+    \[
+      \pi_{\mathit{Animal.nome},\,\mathit{Jaula.tipo},\,\mathit{data\_hora\_entrada}}\Big(
+        \sigma_{\mathit{data\_hora\_alta} \text{ IS NULL}}\big(
+          \mathit{Internamento} \bowtie \mathit{Animal} \bowtie \mathit{Jaula}
+        \big)
+      \Big)
+    \]
+    \end{samepage}
+
+    \item \begin{samepage}
+    \textbf{Listar o número, a data e o tutor das faturas que ainda se encontram por liquidar (estado ``emitida'' ou ``parcialmente paga''):}
+    \[
+      \pi_{\mathit{id\_fatura},\,\mathit{Fatura.data},\,\mathit{Tutor.nome}}\Big(
+        \sigma_{\mathit{estado}=\mathrm{'emitida'} \;\lor\; \mathit{estado}=\mathrm{'parcialmente\ paga'}}\big(
+          \mathit{Fatura} \bowtie \mathit{Tutor}
+        \big)
+      \Big)
+    \]
+    \end{samepage}
+\end{enumerate}
+
+A formulação destas expressões demonstra que o modelo lógico preserva a integridade semântica do domínio e permite responder de forma direta aos requisitos de manipulação através de junções naturais e seleções sobre as chaves definidas, sem necessidade de dados redundantes.
