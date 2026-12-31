@@ -175,6 +175,12 @@ Não. Guarda-se o preço sem IVA e a taxa em separado, porque a fatura tem de mo
 **Que atributos derivados há?**
 A data da próxima dose (data da vacinação + intervalo de reforço, RD33) e o valor total da fatura (soma das linhas).
 
+**Se a data da próxima dose é derivada, porque é que a guardam?**
+Porque o RD18 pede para a registar. Além disso, fica a data que foi dada ao tutor: se um dia mudarem o intervalo da vacina, as datas antigas não mudam. É a mesma ideia do preço na linha da fatura. O valor total não se guarda, porque se calcula sempre a partir das linhas.
+
+**Porque é que o NIF é único também no Funcionário e no Fornecedor, se os requisitos não o dizem?**
+É uma decisão de modelação. O NIF identifica uma só pessoa ou empresa, por isso não há dois iguais. Assim, não se regista o mesmo fornecedor duas vezes.
+
 **A quantidade disponível de um lote não é derivada?**
 Não. Parecia que se calculava: chegaram 100, gastaram-se 30, restam 70. Mas os requisitos não pedem para guardar os 100 que chegaram (RD14), e sem esse valor não há conta possível. Guarda-se logo o que resta, e desconta-se cada vez que se usa (RD31).
 
@@ -189,7 +195,7 @@ Não. «Paga» e «parcialmente paga» dependem dos pagamentos (RD35), mas «anu
 ## 4.5: Diagrama ER
 
 **Que regras não aparecem no diagrama?**
-O diagrama mostra quem se liga a quem e quantos. As regras que dependem de valores ou de datas são garantidas no MySQL, com triggers.
+O diagrama mostra quem se liga a quem e quantos. As regras que dependem de valores ou de datas são garantidas no MySQL, com restrições (CHECK) e triggers.
 - **O responsável por uma cirurgia tem de ser veterinário (RD37):** o diagrama só diz que é um funcionário, e um rececionista também é. Era preciso ver o valor da função.
 - **Um internamento ativo por jaula (RD34):** a jaula tem vários internamentos ao longo do tempo, por isso o «n» está certo. O diagrama não sabe quais são ao mesmo tempo.
 - **Turnos sobrepostos (RD38):** era preciso comparar as horas dos turnos.

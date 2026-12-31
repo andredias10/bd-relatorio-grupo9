@@ -46,7 +46,9 @@
     Path = ./fonts/,
     Extension = .ttf,
     UprightFont = NewsGotT,
-    UprightFeatures = {FakeSlant=0.2}
+    UprightFeatures = {FakeSlant=0.2},
+    BoldFont = NewsGotT-Bold,
+    BoldFeatures = {FakeSlant=0.2}
   ]{NewsGotT}
 \fi
 \ifPDFTeX
@@ -54,6 +56,25 @@
 \else
   \newcommand{\estr}[1]{{\letrainclinada #1}}
 \fi
+% Tabelas e atributos no meio do texto (caps. 5 e 6): NewsGotT inclinada.
+% A letra de código fica só para os excertos de SQL.
+\newcommand{\cod}[1]{\estr{#1}}
+% Interrogação com uma operação por linha: \interrog{projeção}{seleção}{junção}
+\newcommand{\interrog}[3]{\par\smallskip\noindent\hspace*{0.6cm}%
+  $\begin{aligned}
+    &\pi_{\ind{#1}}\;\big(\\
+    &\qquad\sigma_{\ind{#2}}\;\big(\\
+    &\qquad\qquad #3\;\big)\,\big)
+  \end{aligned}$\par\smallskip}
+% Atributo opcional no esquema relacional
+\newcommand{\opc}{\raisebox{0.35ex}{\fontsize{10}{10}\selectfont\,?}}
+% Álgebra relacional: nomes em NewsGotT, com índices nunca abaixo de 10 pt
+\newcommand{\rel}[1]{\text{#1}}
+\newcommand{\ind}[1]{\mbox{\fontsize{10}{12}\selectfont #1}}
+% Esquema relacional: chave primária, chave estrangeira e as duas ao mesmo tempo
+\newcommand{\pk}[1]{\textbf{\underline{#1}}}
+\newcommand{\fk}[1]{\estr{#1}}
+\newcommand{\pkfk}[1]{\estr{\textbf{\underline{#1}}}}
 \usepackage[portuguese]{babel}
 \usepackage{csquotes}
 \usepackage{microtype}
@@ -115,6 +136,7 @@
 % -----------------------------------------------------------------------------
 %  Figuras, tabelas, código SQL
 % -----------------------------------------------------------------------------
+\usepackage{amsmath} % fórmulas da álgebra relacional (5.4)
 \usepackage{graphicx}
 \graphicspath{{imagens/}}
 \usepackage{booktabs}

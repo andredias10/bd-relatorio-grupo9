@@ -121,7 +121,7 @@ A identificação dos relacionamentos seguiu o mesmo processo utilizado para as
 entidades, tendo por base os requisitos de descrição. Neste caso, procuraram-se
 os verbos e as expressões que estabelecem ligações entre duas entidades. Por
 exemplo, o RD2 refere que um tutor pode ter vários animais, o que levou à
-identificação do relacionamento «possui» entre as entidades Tutor e Animal.
+identificação do relacionamento “possui” entre as entidades Tutor e Animal.
 
 Depois de identificados, foram definidos a cardinalidade e o tipo de participação
 de cada relacionamento, de acordo com a caracterização apresentada por
@@ -153,7 +153,7 @@ fundamentação de cada relacionamento e os respetivos requisitos de origem.
 \endfoot
     \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Clientes e animais}}\\*[2pt]
     Tutor\newline (1,1) & possui & Animal\newline (0,n) & Cada animal tem um só tutor responsável. Um tutor pode ter vários animais e é registado antes deles. & RD2\\
-    \rowcolor[gray]{0.95}Raça\newline (1,1) & classifica & Animal\newline (0,n) & Cada animal tem uma só raça, que pode ser «Sem raça definida». Uma raça pode ainda não ter animais. & RD4\\
+    \rowcolor[gray]{0.95}Raça\newline (1,1) & classifica & Animal\newline (0,n) & Cada animal tem uma só raça, que pode ser “Sem raça definida”. Uma raça pode ainda não ter animais. & RD4\\
     Espécie\newline (1,1) & agrupa & Raça\newline (0,n) & Cada raça é de uma só espécie. Uma espécie pode ter várias raças. & RD4\\
     \addlinespace[8pt]
     \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Gestão}}\\*[2pt]
@@ -206,7 +206,7 @@ Estes atributos são apresentados na secção seguinte.
 
 A prescrição tem ainda uma particularidade. Quando o medicamento é dispensado
 pela clínica, é preciso saber de que lote saiu (RD12). Por isso, o
-relacionamento «prescreve» é representado como uma entidade associativa, com o
+relacionamento “prescreve” é representado como uma entidade associativa, com o
 nome Prescrição, que se pode ligar ao Lote.
 
 O Funcionário e a Cirurgia estão ligados por dois relacionamentos, porque o RD27
@@ -279,7 +279,7 @@ identificados para cada entidade.
     \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Funcionário}}\\*[2pt]
     id\_\allowbreak funcionario & Número do funcionário & INT & Identificador & RD6\\*
     \rowcolor[gray]{0.95}nome & Nome completo & VARCHAR(100) & Simples & RD6\\
-    nif & Número de identificação fiscal & CHAR(9) & Simples & RD6\\
+    nif & Número de identificação fiscal & CHAR(9) & Simples, único & RD6\\
     \rowcolor[gray]{0.95}telefone & Contacto telefónico & VARCHAR(15) & Simples & RD6\\
     email & Endereço de email & VARCHAR(100) & Simples & RD6\\
     \rowcolor[gray]{0.95}data\_\allowbreak admissao & Data em que começou a trabalhar na clínica & DATE & Simples & RD6\\
@@ -330,7 +330,7 @@ identificados para cada entidade.
     \rowcolor[gray]{0.85}\multicolumn{5}{l}{\textbf{Fornecedor}}\\*[2pt]
     id\_\allowbreak fornecedor & Código do fornecedor & INT & Identificador & RD15\\*
     \rowcolor[gray]{0.95}nome & Nome da empresa & VARCHAR(100) & Simples & RD15\\
-    nif & Número de identificação fiscal & CHAR(9) & Simples & RD15\\
+    nif & Número de identificação fiscal & CHAR(9) & Simples, único & RD15\\
     \rowcolor[gray]{0.95}telefone & Contacto telefónico & VARCHAR(15) & Simples & RD15\\
     email & Endereço de email & VARCHAR(100) & Simples & RD15\\
     \addlinespace[8pt]
@@ -430,6 +430,7 @@ da vacinação e do intervalo de reforço da vacina (RD33), e o valor total da
 fatura, calculado a partir das suas linhas.
 
 \section{Apresentação e Explicação do Diagrama ER Produzido}
+\label{sec:diagrama-er}
 A Figura~\ref{fig:er} apresenta o diagrama ER completo, com as 19 entidades, os
 30 relacionamentos e os respetivos atributos, descritos nas secções anteriores.
 O Anexo~C contém o mesmo diagrama em tamanho grande, numa página na horizontal.
@@ -457,7 +458,7 @@ apresentada na Tabela~\ref{tab:atributos-entidades}. Também não utiliza a mesm
 notação que foi ensinada nas aulas para representar entidades fracas, que consiste
 num retângulo e num losango duplos. No diagrama, essa situação é representada
 através de uma linha mais grossa, visível entre a entidade Linha de Fatura e o
-relacionamento «é composta por».
+relacionamento “é composta por”.
 
 Existem ainda algumas regras dos requisitos que não podem ser representadas
 diretamente no diagrama. É o caso da obrigação de o responsável por uma cirurgia ser
