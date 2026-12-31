@@ -185,10 +185,10 @@ Com o objetivo de validar a adequação e completude do modelo lógico relaciona
     \end{samepage}
 
     \item \begin{samepage}
-    \textbf{RM8 — Lotes que expiram nos próximos 30 dias (entre a data atual $d$ e $d + 30$):}
+    \textbf{RM8 — Lotes que expiram nos próximos 30 dias (entre a data atual $d$ e $d + 30$) e respetiva quantidade:}
     \[
       \begin{array}{l}
-        \pi_{\text{Lote.id\_lote},\,\text{Lote.num\_lote},\,\text{Medicamento.nome\_comercial},\,\text{Lote.data\_validade}}\Big(\\
+        \pi_{\substack{\text{Lote.id\_lote},\,\text{Lote.num\_lote},\,\text{Medicamento.nome\_comercial},\\ \text{Lote.data\_validade},\,\text{Lote.quantidade\_disponivel}}}\Big(\\
         \quad \big(\sigma_{\text{data\_validade} \ge d \;\land\; \text{data\_validade} \le d+30}(\rel{Lote})\big)\\
         \quad \bowtie_{\text{Lote.id\_medicamento = Medicamento.id\_medicamento}} \rel{Medicamento}
         \Big)
@@ -202,7 +202,7 @@ Com o objetivo de validar a adequação e completude do modelo lógico relaciona
         op/.style={rectangle, rounded corners=2pt, draw=black!60, fill=black!5, inner sep=3pt},
         rel/.style={rectangle, draw=black!40, fill=white, inner sep=3pt, font=\scriptsize\bfseries}
     ]
-        \node[op] {$\pi_{\text{id\_lote, num\_lote, nome\_comercial, data\_validade}}$}
+        \node[op] {$\pi_{\text{id\_lote, num\_lote, nome\_comercial, data\_validade, quantidade\_disponivel}}$}
             child { node[op] {$\bowtie_{\text{Lote.id\_medicamento = Medicamento.id\_medicamento}}$}
                 child { node[op] {$\sigma_{\text{data\_validade} \ge d \land \text{data\_validade} \le d+30}$}
                     child { node[rel] {Lote} }
@@ -243,12 +243,13 @@ Com o objetivo de validar a adequação e completude do modelo lógico relaciona
     \end{samepage}
 
     \item \begin{samepage}
-    \textbf{RM17 — Funcionários que estão de serviço num dado momento $t$:}
+    \textbf{RM17 — Veterinários e enfermeiros que estão de serviço num dado momento $t$:}
     \[
       \begin{array}{l}
         \pi_{\text{Funcionario.id\_funcionario},\,\text{Funcionario.nome},\,\text{Funcionario.funcao}}\Big(\\
         \quad \big(\sigma_{\text{data\_hora\_inicio} \le t \;\land\; \text{data\_hora\_fim} \ge t}(\rel{Turno})\big)\\
-        \quad \bowtie_{\text{Turno.id\_funcionario = Funcionario.id\_funcionario}} \rel{Funcionario}
+        \quad \bowtie_{\text{Turno.id\_funcionario = Funcionario.id\_funcionario}}\\
+        \quad \big(\sigma_{\text{funcao='veterinário'} \;\lor\; \text{funcao='enfermeiro'}}(\rel{Funcionario})\big)
         \Big)
       \end{array}
     \]
@@ -265,7 +266,9 @@ Com o objetivo de validar a adequação e completude do modelo lógico relaciona
                 child { node[op] {$\sigma_{\text{data\_hora\_inicio} \le t \land \text{data\_hora\_fim} \ge t}$}
                     child { node[rel] {Turno} }
                 }
-                child { node[rel] {Funcionario} }
+                child { node[op] {$\sigma_{\text{funcao='veterinário'} \lor \text{funcao='enfermeiro'}}$}
+                    child { node[rel] {Funcionario} }
+                }
             };
     \end{tikzpicture}
     \end{center}
