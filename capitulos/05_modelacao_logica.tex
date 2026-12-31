@@ -10,12 +10,12 @@
 
 A passagem do modelo conceptual (Capítulo~\ref{cap:modelacao-conceptual}) para o modelo lógico relacional foi efetuada seguindo as regras de conversão padrão propostas por \textcite{connolly2015}, tendo em vista a implementação no SGBD relacional MySQL. O processo abrangeu a transformação das entidades fortes e fracas em relações, o tratamento de atributos compostos e multivalorados, a omissão de atributos derivados e o mapeamento de todos os relacionamentos (1:1, 1:N e N:M) através de chaves estrangeiras ou tabelas de associação.
 
-Para a representação gráfica do modelo lógico utilizou-se o MySQL Workbench, adotando a notação \estr{Crow's Foot} (Pé de Galinha). A partir da estrutura das relações, foram verificadas as restrições de integridade de entidade e referencial, bem como a definição dos tipos de dados e das regras de nulidade antes da geração do esquema físico. Por fim, o modelo foi validado de duas formas complementares: através do processo de normalização até à Terceira Forma Normal (Secção~\ref{sec:normalizacao}) e através da tradução de um conjunto representativo de requisitos de manipulação para expressões em álgebra relacional (Secção~\ref{sec:validacao-ar}).
+Para a representação gráfica do modelo lógico utilizou-se o MySQL Workbench, adotando a notação \estr{Crow's Foot} (Pé de Galinha). A partir da estrutura das relações, foram verificadas as restrições de integridade de entidade e referencial, bem como a definição dos tipos de dados, restrições de unicidade (\cod{UNIQUE}) e regras de nulidade antes da geração do esquema físico. Por fim, o modelo foi validado de duas formas complementares: através do processo de normalização até à Terceira Forma Normal (Secção~\ref{sec:normalizacao}) e através da tradução de um conjunto representativo de requisitos de manipulação para expressões em álgebra relacional e respetivas árvores de execução (Secção~\ref{sec:validacao-ar}).
 
 \section{Apresentação e Explicação do Modelo Lógico Produzido}
 \label{sec:modelo-logico-produzido}
 
-Da aplicação das regras de conversão ER para o modelo relacional às 19 entidades e 30 relacionamentos do diagrama conceptual (Secção~\ref{sec:diagrama-er}), resultou um esquema lógico composto por 24 relações (tabelas). A Figura~\ref{fig:modelo_logico} apresenta o diagrama relacional produzido no MySQL Workbench.
+Da aplicação das regras de conversão ER para o modelo relacional às 19 entidades e 30 relacionamentos do diagrama conceptual (Secção~\ref{sec:diagrama-er}) resultaram 24 relações. Posteriormente, o processo de normalização (Secção~\ref{sec:normalizacao}) introduziu uma relação adicional (\textbf{Codigo\_Postal}), perfazendo um esquema lógico final composto por \textbf{25 relações (tabelas)}. A Figura~\ref{fig:modelo_logico} apresenta o diagrama relacional produzido no MySQL Workbench.
 
 \begin{figure}[H]
     \centering
@@ -24,124 +24,254 @@ Da aplicação das regras de conversão ER para o modelo relacional às 19 entid
     \label{fig:modelo_logico}
 \end{figure}
 
-De seguida apresenta-se o esquema relacional final, onde as chaves primárias (PK) se encontram a negrito e sublinhadas, as chaves estrangeiras (FK) em itálico e os atributos opcionais (\cod{NULL}) assinalados com “?”:
+De seguida apresenta-se o esquema relacional final, onde as chaves primárias (PK) se encontram a negrito e sublinhadas, as chaves estrangeiras (FK) em itálico e os atributos opcionais (\cod{NULL}) assinalados com “?”. Por convenção, cada chave estrangeira tem o mesmo nome da chave primária da tabela para a qual aponta, com a única exceção de \cod{id\_funcionario\_resp} (em \textbf{Cirurgia}), que referencia \textbf{Funcionario}(\cod{id\_funcionario}):
 
 {\raggedright
 \begin{itemize}
     \item \textbf{Clientes e animais:}
     \begin{itemize}
-        \item \textbf{Tutor}(\pk{id\_tutor}, nome, nif, rua, codigo\_postal, localidade, email\opc{}) --- \cod{nif} é \cod{UNIQUE}. A \cod{morada} composta foi decomposta em três atributos simples.
+        \item \textbf{Codigo\_Postal}(\pk{codigo\_postal}, localidade) --- tabela introduzida na normalização para a 3FN (Secção~\ref{sec:normalizacao}), eliminando a dependência transitiva em \textbf{Tutor}.
+        \item \textbf{Tutor}(\pk{id\_tutor}, nome, nif, rua, \fk{codigo\_postal}, email\opc{}) --- resulta da entidade Tutor. \cod{nif} é \cod{UNIQUE}. A \cod{morada} composta foi decomposta em \cod{rua}, \cod{codigo\_postal} e \cod{localidade}, tendo esta última passado para a tabela \textbf{Codigo\_Postal}.
         \item \textbf{Tutor\_Telefone}(\pkfk{id\_tutor}, \pk{telefone}) --- resulta do atributo multivalorado \cod{telefone} de Tutor.
-        \item \textbf{Especie}(\pk{id\_especie}, designacao)
-        \item \textbf{Raca}(\pk{id\_raca}, designacao, \fk{id\_especie})
-        \item \textbf{Animal}(\pk{id\_animal}, nome, data\_nascimento, sexo, microchip\opc{}, estado, \fk{id\_tutor}, \fk{id\_raca}) --- \cod{microchip} é \cod{UNIQUE}.
+        \item \textbf{Especie}(\pk{id\_especie}, designacao) --- resulta da entidade Espécie. \cod{designacao} é \cod{UNIQUE}.
+        \item \textbf{Raca}(\pk{id\_raca}, designacao, \fk{id\_especie}) --- resulta da entidade Raça. O par (\cod{designacao}, \cod{id\_especie}) é \cod{UNIQUE}, evitando raças repetidas na mesma espécie.
+        \item \textbf{Animal}(\pk{id\_animal}, nome, data\_nascimento, sexo, microchip\opc{}, estado, \fk{id\_tutor}, \fk{id\_raca}) --- resulta da entidade Animal. \cod{microchip} é \cod{UNIQUE}.
         \item \textbf{Animal\_Alergia}(\pkfk{id\_animal}, \pk{alergia}) --- resulta do atributo multivalorado \cod{alergia} de Animal.
     \end{itemize}
 
     \item \textbf{Gestão e Consultas:}
     \begin{itemize}
-        \item \textbf{Funcionario}(\pk{id\_funcionario}, nome, nif, telefone, email, data\_admissao, estado, funcao, cedula\opc{}, especialidade\opc{}) --- \cod{cedula} é \cod{UNIQUE}.
-        \item \textbf{Turno}(\pk{id\_turno}, data\_hora\_inicio, data\_hora\_fim, \fk{id\_funcionario})
-        \item \textbf{Marcacao}(\pk{id\_marcacao}, data\_hora, duracao\_prevista, motivo, estado, \fk{id\_animal}, \fk{id\_funcionario})
-        \item \textbf{Consulta}(\pk{id\_consulta}, data\_hora, tipo, peso, temperatura, observacoes\opc{}, diagnostico\opc{}, \fk{id\_animal}, \fk{id\_funcionario}, \fk{id\_marcacao}\opc{}) --- \cod{id\_marcacao} é \cod{UNIQUE}, garantindo a relação 1:1 opcional com Marcação (urgências não têm marcação).
+        \item \textbf{Funcionario}(\pk{id\_funcionario}, nome, nif, telefone, email, data\_admissao, estado, funcao, cedula\opc{}, especialidade\opc{}) --- resulta da entidade Funcionário. \cod{nif} e \cod{cedula} são \cod{UNIQUE}.
+        \item \textbf{Turno}(\pk{id\_turno}, data\_hora\_inicio, data\_hora\_fim, \fk{id\_funcionario}) --- resulta da entidade Turno.
+        \item \textbf{Marcacao}(\pk{id\_marcacao}, data\_hora, duracao\_prevista, motivo, estado, \fk{id\_animal}, \fk{id\_funcionario}) --- resulta da entidade Marcação.
+        \item \textbf{Consulta}(\pk{id\_consulta}, data\_hora, tipo, peso, temperatura, observacoes\opc{}, diagnostico\opc{}, \fk{id\_animal}, \fk{id\_funcionario}, \fk{id\_marcacao}\opc{}) --- resulta da entidade Consulta. \cod{id\_marcacao} é \cod{UNIQUE}, garantindo a relação 1:1 opcional com Marcação (urgências não têm marcação).
         \item \textbf{Prescricao}(\pkfk{id\_consulta}, \pkfk{id\_medicamento}, dose, frequencia, duracao, quantidade\opc{}, \fk{id\_lote}\opc{}) --- resulta da entidade associativa Prescrição; \cod{id\_lote} é opcional para os casos em que o medicamento não é dispensado pela clínica.
     \end{itemize}
 
     \item \textbf{Stock:}
     \begin{itemize}
-        \item \textbf{Fornecedor}(\pk{id\_fornecedor}, nome, nif, telefone, email)
-        \item \textbf{Medicamento}(\pk{id\_medicamento}, nome\_comercial, substancia\_ativa, forma, tipo, preco\_venda, taxa\_iva, stock\_minimo, intervalo\_reforco\opc{})
-        \item \textbf{Lote}(\pk{id\_lote}, num\_lote, data\_validade, data\_rececao, quantidade\_disponivel, \fk{id\_medicamento}, \fk{id\_fornecedor})
+        \item \textbf{Fornecedor}(\pk{id\_fornecedor}, nome, nif, telefone, email) --- resulta da entidade Fornecedor. \cod{nif} é \cod{UNIQUE}.
+        \item \textbf{Medicamento}(\pk{id\_medicamento}, nome\_comercial, substancia\_ativa, forma, tipo, preco\_venda, taxa\_iva, stock\_minimo, intervalo\_reforco\opc{}) --- resulta da entidade Medicamento.
+        \item \textbf{Lote}(\pk{id\_lote}, num\_lote, data\_validade, data\_rececao, quantidade\_disponivel, \fk{id\_medicamento}, \fk{id\_fornecedor}) --- resulta da entidade Lote.
     \end{itemize}
 
     \item \textbf{Vacinação, Internamento e Cirurgias:}
     \begin{itemize}
-        \item \textbf{Vacinacao}(\pk{id\_vacinacao}, data, \fk{id\_animal}, \fk{id\_lote}, \fk{id\_funcionario}) --- o atributo derivado \cod{data\_proxima\_dose} não é armazenado, sendo calculado a partir de \cod{data} e do \cod{intervalo\_reforco} da vacina.
-        \item \textbf{Jaula}(\pk{id\_jaula}, tipo)
-        \item \textbf{Cirurgia}(\pk{id\_cirurgia}, data\_hora, duracao\_prevista, tipo, descricao, tipo\_anestesia, estado, observacoes\opc{}, \fk{id\_animal}, \fk{id\_funcionario\_resp})
-        \item \textbf{Internamento}(\pk{id\_internamento}, data\_hora\_entrada, data\_hora\_alta\opc{}, motivo, \fk{id\_animal}, \fk{id\_jaula}, \fk{id\_funcionario}, \fk{id\_cirurgia}\opc{}) --- \cod{id\_cirurgia} é \cod{UNIQUE}, garantindo a relação 1:1 opcional com Cirurgia.
+        \item \textbf{Vacinacao}(\pk{id\_vacinacao}, data, data\_proxima\_dose, \fk{id\_animal}, \fk{id\_lote}, \fk{id\_funcionario}) --- resulta da entidade Vacinação. A coluna \cod{data\_proxima\_dose} é \cod{NOT NULL}, sendo registada explicitamente conforme o requisito RD18.
+        \item \textbf{Jaula}(\pk{id\_jaula}, tipo) --- resulta da entidade Jaula.
+        \item \textbf{Cirurgia}(\pk{id\_cirurgia}, data\_hora, duracao\_prevista, tipo, descricao, tipo\_anestesia, estado, observacoes\opc{}, \fk{id\_animal}, \fk{id\_funcionario\_resp}) --- resulta da entidade Cirurgia. A FK \cod{id\_funcionario\_resp} referencia \textbf{Funcionario}(\cod{id\_funcionario}).
+        \item \textbf{Internamento}(\pk{id\_internamento}, data\_hora\_entrada, data\_hora\_alta\opc{}, motivo, \fk{id\_animal}, \fk{id\_jaula}, \fk{id\_funcionario}, \fk{id\_cirurgia}\opc{}) --- resulta da entidade Internamento. \cod{id\_cirurgia} é \cod{UNIQUE}, garantindo a relação 1:1 opcional com Cirurgia.
         \item \textbf{Cirurgia\_Participante}(\pkfk{id\_cirurgia}, \pkfk{id\_funcionario}, funcao) --- resulta do relacionamento N:M “participa em”.
         \item \textbf{Cirurgia\_Lote}(\pkfk{id\_cirurgia}, \pkfk{id\_lote}, quantidade) --- resulta do relacionamento N:M “usa”.
     \end{itemize}
 
     \item \textbf{Faturação:}
     \begin{itemize}
-        \item \textbf{Servico}(\pk{id\_servico}, designacao, preco, taxa\_iva)
-        \item \textbf{Fatura}(\pk{id\_fatura}, data, estado, \fk{id\_tutor}, \fk{id\_consulta}\opc{}) --- o atributo derivado \cod{valor\_total} é obtido pela soma das respetivas linhas.
-        \item \textbf{Linha\_Fatura}(\pkfk{id\_fatura}, \pk{num\_linha}, quantidade, preco\_unitario, taxa\_iva, \fk{id\_servico}\opc{}, \fk{id\_medicamento}\opc{}) --- entidade fraca identificada por \cod{id\_fatura} e \cod{num\_linha}; na implementação física será garantido que exatamente um dos campos \cod{id\_servico} ou \cod{id\_medicamento} é preenchido.
-        \item \textbf{Pagamento}(\pk{id\_pagamento}, data, valor, metodo, \fk{id\_fatura})
+        \item \textbf{Servico}(\pk{id\_servico}, designacao, preco, taxa\_iva) --- resulta da entidade Serviço.
+        \item \textbf{Fatura}(\pk{id\_fatura}, data, estado, \fk{id\_tutor}, \fk{id\_consulta}\opc{}) --- resulta da entidade Fatura. O atributo derivado \cod{valor\_total} não é armazenado, sendo obtido pela soma das respetivas linhas.
+        \item \textbf{Linha\_Fatura}(\pkfk{id\_fatura}, \pk{num\_linha}, quantidade, preco\_unitario, taxa\_iva, \fk{id\_servico}\opc{}, \fk{id\_medicamento}\opc{}) --- resulta da entidade fraca Linha de Fatura, identificada por \cod{id\_fatura} e \cod{num\_linha}; na implementação física será garantido que exatamente um dos campos \cod{id\_servico} ou \cod{id\_medicamento} é preenchido.
+        \item \textbf{Pagamento}(\pk{id\_pagamento}, data, valor, metodo, \fk{id\_fatura}) --- resulta da entidade Pagamento.
     \end{itemize}
 \end{itemize}
 \par}
 
+\clearpage
 \section{Normalização de Dados}
 \label{sec:normalizacao}
 
-A normalização tem como objetivo assegurar que o esquema relacional se encontra livre de redundâncias desnecessárias e de anomalias de inserção, atualização e eliminação, seguindo o processo incremental proposto por \textcite{connolly2015}. Como o modelo lógico derivou diretamente de um diagrama Entidade-Relacionamento (ER) estruturado por áreas e devidamente revisto, as 24 relações obtidas encontram-se naturalmente na Terceira Forma Normal (3FN). De seguida verifica-se o cumprimento de cada forma normal:
+A normalização tem como objetivo assegurar que o esquema relacional se encontra livre de redundâncias desnecessárias e de anomalias de inserção, atualização e eliminação, seguindo o processo incremental proposto por \textcite{connolly2015}.
 
 \begin{itemize}
-    \item \textbf{Primeira Forma Normal (1FN):} Uma relação está na 1FN se todos os seus atributos forem atómicos e não existirem grupos repetitivos nem atributos multivalorados. No modelo lógico da VetMinho, o atributo composto \cod{morada} da entidade Tutor foi decomposto em três colunas simples (\cod{rua}, \cod{codigo\_postal} e \cod{localidade}). Adicionalmente, os atributos multivalorados \cod{telefone} (em Tutor) e \cod{alergia} (em Animal) foram separados em tabelas próprias (\cod{Tutor\_Telefone} e \cod{Animal\_Alergia}). Assim, todas as 24 tabelas cumprem a 1FN.
-
-    \item \textbf{Segunda Forma Normal (2FN):} Uma relação está na 2FN se estiver na 1FN e nenhum atributo não-chave depender apenas de parte da chave primária. As tabelas com chave primária simples cumprem automaticamente este requisito. Nas tabelas com chave primária composta, verifica-se que todos os atributos não-chave dependem funcionalmente da totalidade da chave:
+    \item \textbf{Principais dependências funcionais (DF):} Nas relações com chave primária simples, todos os atributos não-chave dependem funcionalmente da respetiva chave. Destacam-se as seguintes dependências representativas:
     \begin{itemize}
-        \item Em \cod{Prescricao}(\pk{id\_consulta}, \pk{id\_medicamento}, dose, frequencia, duracao, quantidade, id\_lote), os dados da prescrição (\cod{dose}, \cod{frequencia}, \cod{duracao}, \cod{quantidade} e \cod{id\_lote}) dependem simultaneamente da consulta e do medicamento prescrito.
-        \item Em \cod{Cirurgia\_Participante}(\pk{id\_cirurgia}, \pk{id\_funcionario}, funcao), a \cod{funcao} desempenhada depende da combinação entre a cirurgia e o funcionário.
-        \item Em \cod{Cirurgia\_Lote}(\pk{id\_cirurgia}, \pk{id\_lote}, quantidade), a \cod{quantidade} utilizada depende tanto da cirurgia como do lote.
-        \item Em \cod{Linha\_Fatura}(\pk{id\_fatura}, \pk{num\_linha}, quantidade, preco\_unitario, taxa\_iva, id\_servico, id\_medicamento), todos os atributos dependem do par que identifica a linha dentro da respetiva fatura.
+        \item \cod{Tutor}: $\text{id\_tutor} \rightarrow \{$%
+        \cod{nome}, \cod{nif}, \cod{rua}, \cod{codigo\_postal}, \cod{localidade}, \cod{email}$\}$ e $\text{codigo\_postal} \rightarrow \text{localidade}$ (que origina a decomposição para a 3FN).
+        \item \cod{Animal}: $\text{id\_animal} \rightarrow \{$%
+        \cod{nome}, \cod{data\_nascimento}, \cod{sexo}, \cod{microchip}, \cod{estado}, \cod{id\_tutor}, \cod{id\_raca}$\}$.
+        \item \cod{Raca}: $\text{id\_raca} \rightarrow \{$%
+        \cod{designacao}, \cod{id\_especie}$\}$.
+        \item \cod{Lote}: $\text{id\_lote} \rightarrow \{$%
+        \cod{num\_lote}, \cod{data\_validade}, \cod{data\_rececao}, \cod{quantidade\_disponivel}, \cod{id\_medicamento}, \cod{id\_fornecedor}$\}$.
+        \item \cod{Prescricao}: $\{\text{id\_consulta}, \text{id\_medicamento}\} \rightarrow \{$%
+        \cod{dose}, \cod{frequencia}, \cod{duracao}, \cod{quantidade}, \cod{id\_lote}$\}$.
+        \item \cod{Cirurgia\_Participante}: $\{\text{id\_cirurgia}, \text{id\_funcionario}\} \rightarrow \text{funcao}$.
+        \item \cod{Cirurgia\_Lote}: $\{\text{id\_cirurgia}, \text{id\_lote}\} \rightarrow \text{quantidade}$.
+        \item \cod{Linha\_Fatura}: $\{\text{id\_fatura}, \text{num\_linha}\} \rightarrow \{$%
+        \cod{quantidade}, \cod{preco\_unitario}, \cod{taxa\_iva}, \cod{id\_servico}, \cod{id\_medicamento}$\}$.
     \end{itemize}
-    As tabelas \cod{Tutor\_Telefone} e \cod{Animal\_Alergia} são constituídas apenas por atributos chave, pelo que também se encontram na 2FN.
 
-    \item \textbf{Terceira Forma Normal (3FN):} Uma relação está na 3FN se estiver na 2FN e não existirem dependências funcionais transitivas (isto é, nenhum atributo não-chave determina outro atributo não-chave). Esta condição é garantida em todo o esquema:
+    \item \textbf{Primeira Forma Normal (1FN):} Uma relação está na 1FN se todos os seus atributos forem atómicos e não existirem grupos repetitivos nem atributos multivalorados. No modelo lógico da VetMinho, o atributo composto \cod{morada} da entidade Tutor foi decomposto em colunas simples (\cod{rua}, \cod{codigo\_postal} e \cod{localidade}). Adicionalmente, os atributos multivalorados \cod{telefone} (em Tutor) e \cod{alergia} (em Animal) foram separados em tabelas próprias (\cod{Tutor\_Telefone} e \cod{Animal\_Alergia}). Assim, todas as relações cumprem a 1FN.
+
+    \item \textbf{Segunda Forma Normal (2FN):} Uma relação está na 2FN se estiver na 1FN e nenhum atributo não-chave depender apenas de parte da chave primária. As tabelas com chave primária simples cumprem automaticamente este requisito. Nas tabelas com chave primária composta (\cod{Prescricao}, \cod{Cirurgia\_Participante}, \cod{Cirurgia\_Lote} e \cod{Linha\_Fatura}), as dependências funcionais acima listadas mostram que todos os atributos não-chave dependem da totalidade da chave. As tabelas \cod{Tutor\_Telefone} e \cod{Animal\_Alergia} são constituídas apenas por atributos chave, encontrando-se também na 2FN.
+
+    \item \textbf{Terceira Forma Normal (3FN):} Uma relação está na 3FN se estiver na 2FN e não existirem dependências funcionais transitivas (isto é, nenhum atributo não-chave determina outro atributo não-chave).
     \begin{itemize}
-        \item A espécie de um animal não é armazenada na tabela \cod{Animal}, mas sim na tabela \cod{Raca} (através da chave estrangeira \cod{id\_especie}), evitando a dependência transitiva $\text{id\_animal} \rightarrow \text{id\_raca} \rightarrow \text{id\_especie}$.
-        \item Os dados de contacto e identificação do fornecedor não se encontram repetidos na tabela \cod{Lote}, existindo apenas a referência \cod{id\_fornecedor}, o que elimina a dependência $\text{id\_lote} \rightarrow \text{id\_fornecedor} \rightarrow \{\text{nome}, \text{nif}, \text{telefone}, \text{email}\}$.
-        \item Os atributos derivados \cod{data\_proxima\_dose} (em \cod{Vacinacao}) e \cod{valor\_total} (em \cod{Fatura}) não foram materializados como colunas físicas, evitando redundância e inconsistências face aos dados de origem.
-        \item Por fim, embora os atributos \cod{preco\_unitario} e \cod{taxa\_iva} surjam em \cod{Linha\_Fatura} e também em \cod{Servico} e \cod{Medicamento}, não configuram uma dependência transitiva. Nas tabelas de catálogo (\cod{Servico} e \cod{Medicamento}) representam o preço e a taxa em vigor no momento, ao passo que em \cod{Linha\_Fatura} preservam o valor histórico efetivamente cobrado na data de emissão da fatura (RD24).
+        \item \textbf{Decomposição de \cod{Tutor}:} Na relação \cod{Tutor} proveniente do diagrama ER, existia a dependência transitiva $\text{id\_tutor} \rightarrow \text{codigo\_postal} \rightarrow \text{localidade}$, uma vez que o código postal determina a localidade. Para garantir a 3FN, \cod{Tutor} foi decomposta em duas relações: \textbf{Codigo\_Postal}(\pk{codigo\_postal}, localidade) e \textbf{Tutor}(\pk{id\_tutor}, nome, nif, rua, \fk{codigo\_postal}, email\opc{}), elevando o esquema final para 25 tabelas.
+        \item A espécie de um animal não é armazenada em \cod{Animal}, mas sim em \cod{Raca} (via \cod{id\_especie}), evitando a dependência transitiva $\text{id\_animal} \rightarrow \text{id\_raca} \rightarrow \text{id\_especie}$.
+        \item Os dados de contacto e identificação do fornecedor não se repetem em \cod{Lote}, existindo apenas \cod{id\_fornecedor}, o que elimina a dependência $\text{id\_lote} \rightarrow \text{id\_fornecedor} \rightarrow \{\text{nome}, \text{nif}, \text{telefone}, \text{email}\}$.
+        \item O atributo derivado \cod{valor\_total} (em \cod{Fatura}) não foi materializado como coluna física, evitando redundância. Em \cod{Vacinacao}, \cod{data\_proxima\_dose} foi mantida como coluna física porque o requisito RD18 exige o seu registo explícito.
+        \item Por fim, embora os preços e taxas de IVA existam em \cod{Servico} (\cod{preco}, \cod{taxa\_iva}), em \cod{Medicamento} (\cod{preco\_venda}, \cod{taxa\_iva}) e em \cod{Linha\_Fatura} (\cod{preco\_unitario}, \cod{taxa\_iva}), não configuram uma dependência transitiva: nas tabelas de catálogo representam o valor em vigor no momento, ao passo que em \cod{Linha\_Fatura} preservam o valor histórico efetivamente cobrado na data de emissão da fatura (RD24).
     \end{itemize}
 \end{itemize}
 
 \section{Validação do Modelo com Interrogações do Utilizador}
 \label{sec:validacao-ar}
 
-Com o objetivo de validar a adequação e completude do modelo lógico relacional face às necessidades de informação da clínica VetMinho, traduziram-se cinco requisitos de manipulação representativos para expressões em Álgebra Relacional. Esta verificação permite confirmar que os atributos, as chaves e as ligações entre as 24 relações suportam eficazmente as interrogações previstas.
+Com o objetivo de validar a adequação e completude do modelo lógico relacional face às necessidades de informação da clínica VetMinho, traduziram-se cinco requisitos de manipulação (RM5, RM6, RM8, RM12 e RM17) para expressões em Álgebra Relacional, acompanhadas das respetivas árvores de execução. Sempre que possível aplicou-se a seleção antes da junção (reduzindo o número de tuplos intermédios) e explicitaram-se as condições de junção com as respetivas chaves para evitar ligações indevidas por atributos com nomes iguais (como \cod{nome} ou \cod{estado}).
 
 \begin{enumerate}
     \item \begin{samepage}
-    Listar o nome, o microchip e o nome do tutor de todos os animais ativos da espécie “Cão”:
-    \interrog{Animal.nome, microchip, Tutor.nome}
-      {Animal.estado = 'ativo' $\land$ Especie.designacao = 'Cão'}
-      {\rel{Animal} \bowtie \rel{Tutor} \bowtie \rel{Raca} \bowtie \rel{Especie}}
+    \textbf{RM5 — Animais atualmente internados, com a jaula, a data de entrada e o veterinário responsável:}
+    \[
+      \begin{array}{l}
+        \pi_{\text{Animal.nome},\,\text{Internamento.id\_jaula},\,\text{Internamento.data\_hora\_entrada},\,\text{Funcionario.nome}}\Big(\\
+        \quad \big(\sigma_{\text{data\_hora\_alta IS NULL}}(\rel{Internamento})\big)\\
+        \quad \bowtie_{\text{Internamento.id\_animal = Animal.id\_animal}} \rel{Animal}\\
+        \quad \bowtie_{\text{Internamento.id\_funcionario = Funcionario.id\_funcionario}} \rel{Funcionario}
+        \Big)
+      \end{array}
+    \]
+    \begin{center}
+    \begin{tikzpicture}[
+        level distance=1.0cm,
+        sibling distance=4.2cm,
+        every node/.style={font=\scriptsize, align=center},
+        op/.style={rectangle, rounded corners=2pt, draw=black!60, fill=black!5, inner sep=3pt},
+        rel/.style={rectangle, draw=black!40, fill=white, inner sep=3pt, font=\scriptsize\bfseries}
+    ]
+        \node[op] {$\pi_{\text{Animal.nome, id\_jaula, data\_hora\_entrada, Funcionario.nome}}$}
+            child { node[op] {$\bowtie_{\text{Internamento.id\_funcionario = Funcionario.id\_funcionario}}$}
+                child { node[op] {$\bowtie_{\text{Internamento.id\_animal = Animal.id\_animal}}$}
+                    child { node[op] {$\sigma_{\text{data\_hora\_alta IS NULL}}$}
+                        child { node[rel] {Internamento} }
+                    }
+                    child { node[rel] {Animal} }
+                }
+                child { node[rel] {Funcionario} }
+            };
+    \end{tikzpicture}
+    \end{center}
     \end{samepage}
 
     \item \begin{samepage}
-    Obter a data, o tipo e o diagnóstico das consultas realizadas pelo veterinário com cédula profissional “V-1234”:
-    \interrog{data\_hora, tipo, diagnostico}
-      {cedula = 'V-1234'}
-      {\rel{Consulta} \bowtie \rel{Funcionario}}
+    \textbf{RM6 — Jaulas livres de um determinado tipo (por exemplo, “pequena”):}
+    \[
+      \begin{array}{l}
+        \pi_{\text{id\_jaula}}\big(\sigma_{\text{tipo='pequena'}}(\rel{Jaula})\big)\\
+        \quad -\;\pi_{\text{id\_jaula}}\big(\sigma_{\text{data\_hora\_alta IS NULL}}(\rel{Internamento})\big)
+      \end{array}
+    \]
+    \begin{center}
+    \begin{tikzpicture}[
+        level distance=1.0cm,
+        sibling distance=5.2cm,
+        every node/.style={font=\scriptsize, align=center},
+        op/.style={rectangle, rounded corners=2pt, draw=black!60, fill=black!5, inner sep=3pt},
+        rel/.style={rectangle, draw=black!40, fill=white, inner sep=3pt, font=\scriptsize\bfseries}
+    ]
+        \node[op] {$-$}
+            child { node[op] {$\pi_{\text{id\_jaula}}$}
+                child { node[op] {$\sigma_{\text{tipo='pequena'}}$}
+                    child { node[rel] {Jaula} }
+                }
+            }
+            child { node[op] {$\pi_{\text{id\_jaula}}$}
+                child { node[op] {$\sigma_{\text{data\_hora\_alta IS NULL}}$}
+                    child { node[rel] {Internamento} }
+                }
+            };
+    \end{tikzpicture}
+    \end{center}
     \end{samepage}
 
     \item \begin{samepage}
-    Identificar os medicamentos (nome comercial e substância ativa) prescritos numa determinada consulta (por exemplo, \cod{id\_consulta = 10}):
-    \interrog{nome\_comercial, substancia\_ativa, dose, frequencia}
-      {id\_consulta = 10}
-      {\rel{Prescricao} \bowtie \rel{Medicamento}}
+    \textbf{RM8 — Lotes que expiram nos próximos 30 dias (entre a data atual $d$ e $d + 30$):}
+    \[
+      \begin{array}{l}
+        \pi_{\text{Lote.id\_lote},\,\text{Lote.num\_lote},\,\text{Medicamento.nome\_comercial},\,\text{Lote.data\_validade}}\Big(\\
+        \quad \big(\sigma_{\text{data\_validade} \ge d \;\land\; \text{data\_validade} \le d+30}(\rel{Lote})\big)\\
+        \quad \bowtie_{\text{Lote.id\_medicamento = Medicamento.id\_medicamento}} \rel{Medicamento}
+        \Big)
+      \end{array}
+    \]
+    \begin{center}
+    \begin{tikzpicture}[
+        level distance=1.0cm,
+        sibling distance=5.0cm,
+        every node/.style={font=\scriptsize, align=center},
+        op/.style={rectangle, rounded corners=2pt, draw=black!60, fill=black!5, inner sep=3pt},
+        rel/.style={rectangle, draw=black!40, fill=white, inner sep=3pt, font=\scriptsize\bfseries}
+    ]
+        \node[op] {$\pi_{\text{id\_lote, num\_lote, nome\_comercial, data\_validade}}$}
+            child { node[op] {$\bowtie_{\text{Lote.id\_medicamento = Medicamento.id\_medicamento}}$}
+                child { node[op] {$\sigma_{\text{data\_validade} \ge d \land \text{data\_validade} \le d+30}$}
+                    child { node[rel] {Lote} }
+                }
+                child { node[rel] {Medicamento} }
+            };
+    \end{tikzpicture}
+    \end{center}
     \end{samepage}
 
     \item \begin{samepage}
-    Listar o nome dos animais atualmente internados (sem data de alta) e o tipo de jaula que ocupam:
-    \interrog{Animal.nome, Jaula.tipo, data\_hora\_entrada}
-      {data\_hora\_alta IS NULL}
-      {\rel{Internamento} \bowtie \rel{Animal} \bowtie \rel{Jaula}}
+    \textbf{RM12 — Número de consultas realizadas por cada veterinário num dado mês (por exemplo, mês $m$ do ano $a$):}
+    \[
+      \begin{array}{l}
+        {}_{\text{Funcionario.id\_funcionario},\,\text{Funcionario.nome}}\,\mathcal{G}_{\text{COUNT(Consulta.id\_consulta)}}\Big(\\
+        \quad \big(\sigma_{\text{MONTH(data\_hora)}=m \;\land\; \text{YEAR(data\_hora)}=a}(\rel{Consulta})\big)\\
+        \quad \bowtie_{\text{Consulta.id\_funcionario = Funcionario.id\_funcionario}} \rel{Funcionario}
+        \Big)
+      \end{array}
+    \]
+    \begin{center}
+    \begin{tikzpicture}[
+        level distance=1.0cm,
+        sibling distance=5.4cm,
+        every node/.style={font=\scriptsize, align=center},
+        op/.style={rectangle, rounded corners=2pt, draw=black!60, fill=black!5, inner sep=3pt},
+        rel/.style={rectangle, draw=black!40, fill=white, inner sep=3pt, font=\scriptsize\bfseries}
+    ]
+        \node[op] {${}_{\text{id\_funcionario, nome}}\,\mathcal{G}_{\text{COUNT(id\_consulta)}}$}
+            child { node[op] {$\bowtie_{\text{Consulta.id\_funcionario = Funcionario.id\_funcionario}}$}
+                child { node[op] {$\sigma_{\text{MONTH(data\_hora)}=m \land \text{YEAR(data\_hora)}=a}$}
+                    child { node[rel] {Consulta} }
+                }
+                child { node[rel] {Funcionario} }
+            };
+    \end{tikzpicture}
+    \end{center}
     \end{samepage}
 
     \item \begin{samepage}
-    Listar o número, a data e o tutor das faturas que ainda se encontram por liquidar (estado “emitida” ou “parcialmente paga”):
-    \interrog{id\_fatura, Fatura.data, Tutor.nome}
-      {estado = 'emitida' $\lor$ estado = 'parcialmente paga'}
-      {\rel{Fatura} \bowtie \rel{Tutor}}
+    \textbf{RM17 — Funcionários que estão de serviço num dado momento $t$:}
+    \[
+      \begin{array}{l}
+        \pi_{\text{Funcionario.id\_funcionario},\,\text{Funcionario.nome},\,\text{Funcionario.funcao}}\Big(\\
+        \quad \big(\sigma_{\text{data\_hora\_inicio} \le t \;\land\; \text{data\_hora\_fim} \ge t}(\rel{Turno})\big)\\
+        \quad \bowtie_{\text{Turno.id\_funcionario = Funcionario.id\_funcionario}} \rel{Funcionario}
+        \Big)
+      \end{array}
+    \]
+    \begin{center}
+    \begin{tikzpicture}[
+        level distance=1.0cm,
+        sibling distance=5.0cm,
+        every node/.style={font=\scriptsize, align=center},
+        op/.style={rectangle, rounded corners=2pt, draw=black!60, fill=black!5, inner sep=3pt},
+        rel/.style={rectangle, draw=black!40, fill=white, inner sep=3pt, font=\scriptsize\bfseries}
+    ]
+        \node[op] {$\pi_{\text{id\_funcionario, nome, funcao}}$}
+            child { node[op] {$\bowtie_{\text{Turno.id\_funcionario = Funcionario.id\_funcionario}}$}
+                child { node[op] {$\sigma_{\text{data\_hora\_inicio} \le t \land \text{data\_hora\_fim} \ge t}$}
+                    child { node[rel] {Turno} }
+                }
+                child { node[rel] {Funcionario} }
+            };
+    \end{tikzpicture}
+    \end{center}
     \end{samepage}
 \end{enumerate}
 
-A formulação destas expressões demonstra que o modelo lógico preserva a integridade semântica do domínio e permite responder de forma direta aos requisitos de manipulação através de junções naturais e seleções sobre as chaves definidas, sem necessidade de dados redundantes.
+A formulação destas expressões e das respetivas árvores de execução demonstra que o modelo lógico preserva a integridade semântica do domínio e permite responder de forma direta aos requisitos de manipulação.
 
-\endgroup
+\endgroup   
