@@ -26,11 +26,13 @@ WHERE l.data_validade BETWEEN @d AND @d + INTERVAL 30 DAY;
 -- Para testar, troca a 1.ª linha por: SET @d = '2027-06-15';  → aparece o Metacam (lote 5)
 
 -- RM12: Número de consultas por veterinário num dado mês
-SET @mes = 12, @ano = 2026;
+-- O mês é dado pelo seu primeiro dia. A condição usa um intervalo, e não
+-- MONTH()/YEAR(), para poder usar o índice idx_consulta_data (05_indices.sql).
+SET @inicio_mes = '2026-12-01';
 SELECT f.id_funcionario, f.nome, COUNT(c.id_consulta) AS num_consultas
 FROM Consulta c
 JOIN Funcionario f ON c.id_funcionario = f.id_funcionario
-WHERE MONTH(c.data_hora) = @mes AND YEAR(c.data_hora) = @ano
+WHERE c.data_hora >= @inicio_mes AND c.data_hora < @inicio_mes + INTERVAL 1 MONTH
 GROUP BY f.id_funcionario, f.nome;
 -- Esperado (dezembro 2026): Miguel 1, Joana 1
 
