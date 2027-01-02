@@ -80,3 +80,11 @@ INSERT INTO Cirurgia VALUES (6, '2027-02-01 09:00:00', 30, 'dentária', 'Teste',
 -- TESTE M: rececionista a participar numa cirurgia (5 = Beatriz)
 -- ERRO ESPERADO: 'Só veterinários e enfermeiros participam em cirurgias.'
 INSERT INTO Cirurgia_Participante VALUES (5, 5, 'assistente');
+
+-- TESTE N: marcação para um animal falecido (5 = Tobias)
+-- ERRO ESPERADO: 'Só se podem criar marcações para animais ativos.'
+INSERT INTO Marcacao VALUES (8, '2027-02-01 10:00:00', 30, 'Teste', 'marcada', 5, 3);
+
+-- TESTE O: a mesma marcação para um animal ativo (1 = Bobi). Esperado: 1 linha
+INSERT INTO Marcacao VALUES (8, '2027-02-01 10:00:00', 30, 'Teste', 'marcada', 1, 3);
+SELECT * FROM Marcacao WHERE id_marcacao = 8;

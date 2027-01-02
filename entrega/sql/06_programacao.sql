@@ -9,6 +9,7 @@ DROP TRIGGER   IF EXISTS trg_cirurgia_lote_stock;
 DROP TRIGGER   IF EXISTS trg_vacinacao_lote;
 DROP TRIGGER   IF EXISTS trg_cirurgia_responsavel;
 DROP TRIGGER   IF EXISTS trg_cirurgia_participante;
+DROP TRIGGER   IF EXISTS trg_marcacao_animal;
 
 DELIMITER $$
 
@@ -274,6 +275,19 @@ BEGIN
   IF (SELECT funcao FROM Funcionario
       WHERE id_funcionario = NEW.id_funcionario) NOT IN ('veterinário', 'enfermeiro') THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Só veterinários e enfermeiros participam em cirurgias.';
+  END IF;
+END$$
+
+-- =============================================================================
+-- GATILHO trg_marcacao_animal (RD9)
+-- Só se podem criar marcações para animais ativos.
+-- =============================================================================
+CREATE TRIGGER trg_marcacao_animal
+BEFORE INSERT ON Marcacao
+FOR EACH ROW
+BEGIN
+  IF (SELECT estado FROM Animal WHERE id_animal = NEW.id_animal) <> 'ativo' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Só se podem criar marcações para animais ativos.';
   END IF;
 END$$
 
