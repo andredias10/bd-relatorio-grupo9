@@ -261,7 +261,7 @@ Não foram criados mais índices porque cada índice ocupa espaço e torna mais 
 \section{Implementação de Procedimentos, Funções e Gatilhos}
 \label{sec:programacao}
 
-O \estr{script} \cod{06\_programacao.sql} implementa as regras de negócio que não podem ser garantidas apenas pela estrutura das tabelas: uma função, um procedimento com uma transação e sete gatilhos, resumidos na Tabela~\ref{tab:programacao}. Quando uma regra é violada, é lançado um erro com \cod{SIGNAL SQLSTATE '45000'} e uma mensagem que explica o problema, e a operação não é feita.
+O \estr{script} \cod{06\_programacao.sql} implementa as regras de negócio que não podem ser garantidas apenas pela estrutura das tabelas: uma função, um procedimento com uma transação e oito gatilhos, resumidos na Tabela~\ref{tab:programacao}. Quando uma regra é violada, é lançado um erro com \cod{SIGNAL SQLSTATE '45000'} e uma mensagem que explica o problema, e a operação não é feita.
 
 \begin{table}[H]
   \centering\small
@@ -280,6 +280,7 @@ O \estr{script} \cod{06\_programacao.sql} implementa as regras de negócio que n
     \cod{trg\_vacinacao\_lote} & Ao registar uma vacinação, verifica o lote, calcula a data da próxima dose e desconta o \estr{stock}. & RD31, RD32, RD33\\
     \cod{trg\_cirurgia\_responsavel} & Antes de registar uma cirurgia, verifica se o responsável é veterinário. & RD37\\
     \cod{trg\_cirurgia\_participante} & Antes de registar um participante numa cirurgia, verifica se é veterinário ou enfermeiro. & RD37\\
+    \cod{trg\_marcacao\_animal} & Antes de registar uma marcação, verifica se o animal está ativo. & RD9\\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -383,4 +384,6 @@ O gatilho \cod{trg\_vacinacao\_lote} é executado antes de cada vacinação. Rec
 
 Os gatilhos \cod{trg\_cirurgia\_responsavel} e \cod{trg\_cirurgia\_participante} garantem o RD37. Antes de registar uma cirurgia ou um participante, consultam a função do funcionário e recusam o registo se o responsável não for veterinário ou se o participante não for veterinário nem enfermeiro. São dois porque o responsável está na tabela \cod{Cirurgia} e os participantes na tabela \cod{Cirurgia\_Participante}.
 
-Todos os gatilhos foram testados: um pagamento que completava uma fatura passou o seu estado para \enquote{paga}, um pagamento superior ao valor em dívida e um internamento numa jaula ocupada foram recusados com a respetiva mensagem, o registo de um lote numa cirurgia reduziu o \estr{stock} desse lote, e uma vacinação ficou com a data da próxima dose preenchida e reduziu o \estr{stock} do lote, tendo sido recusada quando o lote estava fora da validade ou não era de uma vacina. Foram também recusados um enfermeiro como responsável de uma cirurgia e um rececionista como participante.
+O gatilho \cod{trg\_marcacao\_animal} garante o RD9. Antes de registar uma marcação, consulta o estado do animal e recusa-a se ele não estiver ativo, por exemplo se tiver falecido ou sido transferido para outra clínica.
+
+Todos os gatilhos foram testados: um pagamento que completava uma fatura passou o seu estado para \enquote{paga}, um pagamento superior ao valor em dívida e um internamento numa jaula ocupada foram recusados com a respetiva mensagem, o registo de um lote numa cirurgia reduziu o \estr{stock} desse lote, e uma vacinação ficou com a data da próxima dose preenchida e reduziu o \estr{stock} do lote, tendo sido recusada quando o lote estava fora da validade ou não era de uma vacina. Foram também recusados um enfermeiro como responsável de uma cirurgia, um rececionista como participante e uma marcação para um animal falecido.
