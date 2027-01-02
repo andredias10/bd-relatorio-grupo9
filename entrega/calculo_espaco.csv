@@ -1,0 +1,166 @@
+﻿Tabela;Atributo;Tipo;Bytes
+Especie;id_especie;INT;4
+Especie;designacao;VARCHAR(50);51
+Raca;id_raca;INT;4
+Raca;designacao;VARCHAR(50);51
+Raca;id_especie;INT;4
+Codigo_Postal;codigo_postal;CHAR(8);8
+Codigo_Postal;localidade;VARCHAR(50);51
+Tutor;id_tutor;INT;4
+Tutor;nome;VARCHAR(100);102
+Tutor;nif;CHAR(9);9
+Tutor;rua;VARCHAR(100);102
+Tutor;codigo_postal;CHAR(8);8
+Tutor;email;VARCHAR(100);102
+Tutor_Telefone;id_tutor;INT;4
+Tutor_Telefone;telefone;VARCHAR(15);16
+Animal;id_animal;INT;4
+Animal;nome;VARCHAR(50);51
+Animal;data_nascimento;DATE;3
+Animal;sexo;CHAR(1);1
+Animal;microchip;CHAR(15);15
+Animal;estado;VARCHAR(20);21
+Animal;id_tutor;INT;4
+Animal;id_raca;INT;4
+Animal_Alergia;id_animal;INT;4
+Animal_Alergia;alergia;VARCHAR(100);102
+Funcionario;id_funcionario;INT;4
+Funcionario;nome;VARCHAR(100);102
+Funcionario;nif;CHAR(9);9
+Funcionario;telefone;VARCHAR(15);16
+Funcionario;email;VARCHAR(100);102
+Funcionario;data_admissao;DATE;3
+Funcionario;estado;VARCHAR(20);21
+Funcionario;funcao;VARCHAR(30);31
+Funcionario;cedula;VARCHAR(10);11
+Funcionario;especialidade;VARCHAR(50);51
+Turno;id_turno;INT;4
+Turno;data_hora_inicio;DATETIME;5
+Turno;data_hora_fim;DATETIME;5
+Turno;id_funcionario;INT;4
+Marcacao;id_marcacao;INT;4
+Marcacao;data_hora;DATETIME;5
+Marcacao;duracao_prevista;INT;4
+Marcacao;motivo;VARCHAR(200);202
+Marcacao;estado;VARCHAR(20);21
+Marcacao;id_animal;INT;4
+Marcacao;id_funcionario;INT;4
+Consulta;id_consulta;INT;4
+Consulta;data_hora;DATETIME;5
+Consulta;tipo;VARCHAR(20);21
+Consulta;peso;DECIMAL(6,3);4
+Consulta;temperatura;DECIMAL(3,1);2
+Consulta;observacoes;TEXT;257
+Consulta;diagnostico;TEXT;257
+Consulta;id_animal;INT;4
+Consulta;id_funcionario;INT;4
+Consulta;id_marcacao;INT;4
+Prescricao;id_consulta;INT;4
+Prescricao;id_medicamento;INT;4
+Prescricao;dose;VARCHAR(50);51
+Prescricao;frequencia;VARCHAR(50);51
+Prescricao;duracao;INT;4
+Prescricao;quantidade;INT;4
+Prescricao;id_lote;INT;4
+Vacinacao;id_vacinacao;INT;4
+Vacinacao;data;DATE;3
+Vacinacao;data_proxima_dose;DATE;3
+Vacinacao;id_animal;INT;4
+Vacinacao;id_lote;INT;4
+Vacinacao;id_funcionario;INT;4
+Cirurgia;id_cirurgia;INT;4
+Cirurgia;data_hora;DATETIME;5
+Cirurgia;duracao_prevista;INT;4
+Cirurgia;tipo;VARCHAR(50);51
+Cirurgia;descricao;TEXT;257
+Cirurgia;tipo_anestesia;VARCHAR(50);51
+Cirurgia;estado;VARCHAR(20);21
+Cirurgia;observacoes;TEXT;257
+Cirurgia;id_animal;INT;4
+Cirurgia;id_funcionario_resp;INT;4
+Cirurgia_Participante;id_cirurgia;INT;4
+Cirurgia_Participante;id_funcionario;INT;4
+Cirurgia_Participante;funcao;VARCHAR(50);51
+Cirurgia_Lote;id_cirurgia;INT;4
+Cirurgia_Lote;id_lote;INT;4
+Cirurgia_Lote;quantidade;INT;4
+Internamento;id_internamento;INT;4
+Internamento;data_hora_entrada;DATETIME;5
+Internamento;data_hora_alta;DATETIME;5
+Internamento;motivo;VARCHAR(200);202
+Internamento;id_animal;INT;4
+Internamento;id_jaula;INT;4
+Internamento;id_funcionario;INT;4
+Internamento;id_cirurgia;INT;4
+Jaula;id_jaula;INT;4
+Jaula;tipo;VARCHAR(20);21
+Servico;id_servico;INT;4
+Servico;designacao;VARCHAR(100);102
+Servico;preco;DECIMAL(8,2);4
+Servico;taxa_iva;DECIMAL(4,2);2
+Medicamento;id_medicamento;INT;4
+Medicamento;nome_comercial;VARCHAR(100);102
+Medicamento;substancia_ativa;VARCHAR(100);102
+Medicamento;forma;VARCHAR(30);31
+Medicamento;tipo;VARCHAR(20);21
+Medicamento;preco_venda;DECIMAL(8,2);4
+Medicamento;taxa_iva;DECIMAL(4,2);2
+Medicamento;stock_minimo;INT;4
+Medicamento;intervalo_reforco;INT;4
+Fornecedor;id_fornecedor;INT;4
+Fornecedor;nome;VARCHAR(100);102
+Fornecedor;nif;CHAR(9);9
+Fornecedor;telefone;VARCHAR(15);16
+Fornecedor;email;VARCHAR(100);102
+Lote;id_lote;INT;4
+Lote;num_lote;VARCHAR(30);31
+Lote;data_validade;DATE;3
+Lote;data_rececao;DATE;3
+Lote;quantidade_disponivel;INT;4
+Lote;id_medicamento;INT;4
+Lote;id_fornecedor;INT;4
+Fatura;id_fatura;INT;4
+Fatura;data;DATE;3
+Fatura;estado;VARCHAR(20);21
+Fatura;id_tutor;INT;4
+Fatura;id_consulta;INT;4
+Linha_Fatura;id_fatura;INT;4
+Linha_Fatura;num_linha;INT;4
+Linha_Fatura;quantidade;INT;4
+Linha_Fatura;preco_unitario;DECIMAL(8,2);4
+Linha_Fatura;taxa_iva;DECIMAL(4,2);2
+Linha_Fatura;id_servico;INT;4
+Linha_Fatura;id_medicamento;INT;4
+Pagamento;id_pagamento;INT;4
+Pagamento;data;DATE;3
+Pagamento;valor;DECIMAL(8,2);4
+Pagamento;metodo;VARCHAR(20);21
+Pagamento;id_fatura;INT;4
+
+Tabela;Bytes por registo;Registos novos por ano;Crescimento anual (bytes);Justificação
+Especie;55;1;55;nova espécie rara
+Raca;59;10;590;raças novas
+Codigo_Postal;59;50;2950;tutores de novas zonas
+Tutor;327;300;98100;novos clientes
+Tutor_Telefone;20;400;8000;1,3 telefones por tutor
+Animal;103;400;41200;novos animais
+Animal_Alergia;106;60;6360;15% dos novos animais
+Funcionario;350;1;350;uma contratação
+Turno;18;2100;37800;8 pessoas × 22 turnos × 12 meses
+Marcacao;244;7000;1708000;6400 consultas + faltas e cancelamentos
+Consulta;562;6400;3596800;cerca de 18 por dia
+Prescricao;122;3800;463600;60% das consultas
+Vacinacao;22;1800;39600;reforços anuais
+Cirurgia;658;300;197400;cerca de 6 por semana
+Cirurgia_Participante;59;600;35400;2 por cirurgia
+Cirurgia_Lote;12;900;10800;3 lotes por cirurgia
+Internamento;232;350;81200;cirurgias e urgências
+Jaula;25;0;0;8 jaulas fixas
+Servico;112;2;224;serviços novos
+Medicamento;274;20;5480;produtos novos
+Fornecedor;233;2;466;fornecedores novos
+Lote;53;300;15900;cerca de 6 por semana
+Fatura;36;6800;244800;consultas + cirurgias/internamentos
+Linha_Fatura;26;17000;442000;2,5 linhas por fatura
+Pagamento;36;7000;252000;1,03 pagamentos por fatura
+TOTAL;3803;;7289075;

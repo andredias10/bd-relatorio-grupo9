@@ -9,7 +9,7 @@ WHERE i.data_hora_alta IS NULL;
 -- Esperado: Floco, jaula 2, Miguel Antunes
 
 -- RM6: Jaulas livres de um determinado tipo
-SET @tipo = 'pequena';
+SET @tipo = 'pequena' COLLATE utf8mb4_unicode_ci;
 SELECT j.id_jaula
 FROM Jaula j
 WHERE j.tipo = @tipo
@@ -23,7 +23,7 @@ FROM Lote l
 JOIN Medicamento m ON l.id_medicamento = m.id_medicamento
 WHERE l.data_validade BETWEEN @d AND @d + INTERVAL 30 DAY;
 -- Hoje: vazio (nenhum lote expira até 30/01/2027).
--- Para testar, troca a 1.ª linha por: SET @d = '2027-06-15';  → aparece o Metacam (lote 5)
+-- Para testar, troca a primeira linha por: SET @d = '2027-06-15'; aparece o Metacam (lote 5)
 
 -- RM12: Número de consultas por veterinário num dado mês
 -- O mês é dado pelo seu primeiro dia. A condição usa um intervalo, e não

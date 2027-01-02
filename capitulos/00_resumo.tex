@@ -3,22 +3,18 @@
 % =============================================================================
 \chapter*{Resumo}
 
-[Neste espaço deverá ser incluído um resumo sucinto do trabalho desenvolvido,
-descrevendo o contexto e motivação do projeto, os objetivos definidos, a
-metodologia seguida na análise, modelação e implementação do sistema de bases
-de dados, e uma síntese dos principais resultados alcançados. O resumo deve
-ainda permitir ao leitor compreender, de forma rápida, o âmbito e o valor do
-trabalho realizado, sem necessidade de consultar o corpo do relatório.
-Recomenda-se um texto entre 200 e 350 palavras.]
+Este relatório descreve o planeamento, a modelação e a implementação de um Sistema de Bases de Dados relacional para a \nomeclinica{}, uma clínica veterinária de Braga que gere a sua atividade com fichas em papel, uma folha de Excel para as marcações e um programa de faturação independente. Com cerca de 2500 animais registados e perto de 6400 consultas por ano, esta dispersão dificulta o acesso ao histórico clínico, o controlo do \estr{stock} de medicamentos, o acompanhamento das vacinas e a cobrança das faturas.
+
+O trabalho seguiu as etapas da metodologia apresentada na unidade curricular. Depois de definido o sistema e analisada a sua viabilidade, os requisitos foram levantados através de entrevistas, de um inquérito aos tutores e da análise de documentos da clínica, e organizados em requisitos de descrição, de manipulação e de controlo. A partir deles foi construído o modelo conceptual, com 19 entidades, que deu origem a um modelo lógico com 25 relações, normalizado até à Terceira Forma Normal e validado com a tradução de requisitos de manipulação para Álgebra Relacional.
+
+A base de dados foi implementada em MySQL. Foram criados os \estr{scripts} de criação e povoamento das tabelas, vistas para as consultas mais frequentes, a tradução das interrogações para SQL, índices, uma função, um procedimento que fecha uma consulta numa única transação e gatilhos que garantem regras como o estado das faturas, o \estr{stock} dos lotes e a ocupação das jaulas. O acesso aos dados é controlado por papéis, um para cada perfil de utilizador. Foi ainda estimado o espaço ocupado pela base de dados e o seu crescimento anual, de cerca de 7\,MB.
+
+Todos os objetos foram testados sobre os dados de exemplo. O sistema obtido cobre as áreas operacionais da clínica e responde aos requisitos levantados, constituindo uma base sólida para uma futura aplicação de gestão.
 
 \vspace{\baselineskip}
 
 {\setstretch{1.15}\itshape
-\textbf{Palavras-chave:} \textless\textless Conjunto de palavras-chave que
-permitirão referenciar domínios de conhecimento, tecnologias, estratégias,
-etc., directa ou indirectamente referidos no relatório. Por exemplo: Bases de
-Dados Relacionais, Gestão de Índices, JAVA, Protocolos de
-Comunicação.\textgreater\textgreater\par}
+\textbf{Palavras-chave:} Bases de Dados Relacionais, Clínica Veterinária, Modelação Conceptual, Modelo Lógico, Normalização, Álgebra Relacional, MySQL, SQL, Transações, Gatilhos.\par}
 
 % Linhas do índice um pouco mais juntas, para caber em duas páginas
 \addtocontents{toc}{\protect\setstretch{1.35}}

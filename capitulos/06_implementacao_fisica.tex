@@ -5,66 +5,373 @@
 \label{cap:implementacao-fisica}
 
 \section{Apresentação e Explicação da Base de Dados Implementada}
-\begin{instrucoes}
-[Apresentação do processo de implementação física da base de dados, expondo
-e justificando a forma como criaram cada uma das tabelas do esquema lógico.]
-\end{instrucoes}
+\label{sec:bd-implementada}
 
-% Exemplo de excerto de código SQL:
-% \begin{lstlisting}[style=sql, caption={Criação da tabela Cliente.}, label={lst:cliente}]
-% CREATE TABLE IF NOT EXISTS Cliente (
-%   id     INT          NOT NULL AUTO_INCREMENT,
-%   nome   VARCHAR(75)  NOT NULL,
-%   email  VARCHAR(100) NULL,
-%   PRIMARY KEY (id)
-% ) ENGINE = InnoDB;
-% \end{lstlisting}
-% Para incluir um ficheiro .sql completo:
-% \lstinputlisting[style=sql, caption={Script de criação.}]{sql/criacao.sql}
+A base de dados foi implementada no SGBD MySQL, a partir do modelo lógico apresentado no Capítulo~\ref{cap:modelacao-logica}. Esse modelo foi desenhado no MySQL Workbench e o \estr{script} de criação (\cod{01\_criacao.sql}) foi gerado com a funcionalidade \estr{Forward Engineering} da ferramenta, tendo depois sido revisto e executado no servidor. O \estr{script} cria o esquema \cod{vetminho}, com a codificação \cod{utf8mb4}, que permite guardar todos os caracteres do português, e as 25 tabelas do modelo lógico, todas com o motor de armazenamento InnoDB, por ser o único do MySQL que garante a integridade referencial e suporta transações \parencite{mysql8}.
+
+Cada relação do modelo lógico deu origem a uma tabela com o mesmo nome e os mesmos atributos. Na sua criação foram seguidos os seguintes critérios:
+
+\begin{itemize}
+  \item \textbf{Tipos de dados.} Foram usados os domínios definidos no Capítulo~\ref{cap:modelacao-conceptual}: \cod{INT} para os identificadores e quantidades, \cod{DECIMAL} para valores monetários, pesos e temperaturas, para evitar os erros de arredondamento dos tipos de vírgula flutuante, \cod{DATE} e \cod{DATETIME} para datas, \cod{CHAR} para valores de tamanho fixo, como o NIF e o código postal, e \cod{VARCHAR} ou \cod{TEXT} para texto livre.
+  \item \textbf{Chaves primárias.} Todas as tabelas têm chave primária. Nas tabelas que resultam de atributos multivalorados (\cod{Tutor\_Telefone} e \cod{Animal\_Alergia}) e de relacionamentos N:M (\cod{Prescricao}, \cod{Cirurgia\_Lote} e \cod{Cirurgia\_Participante}), a chave é composta pelas chaves das tabelas que associam. A \cod{Linha\_Fatura}, que corresponde a uma entidade fraca, tem como chave o número da fatura e o número da linha.
+  \item \textbf{Obrigatoriedade.} Os atributos obrigatórios foram definidos como \cod{NOT NULL}; apenas os atributos opcionais identificados na modelação, como o microchip, o email do tutor ou a data de alta de um internamento, admitem \cod{NULL}.
+  \item \textbf{Unicidade.} As chaves candidatas foram definidas como \cod{UNIQUE}: o NIF dos tutores, dos funcionários e dos fornecedores, o microchip dos animais, a cédula dos veterinários e a designação das espécies. As restrições \cod{UNIQUE} sobre \cod{Consulta.id\_marcacao} e \cod{Internamento.id\_cirurgia} garantem os relacionamentos 1:1 entre marcação e consulta e entre cirurgia e internamento.
+  \item \textbf{Chaves estrangeiras.} Todos os relacionamentos foram implementados com \cod{FOREIGN KEY}. Por omissão, o MySQL impede que se apague um registo que é referido noutra tabela, o que protege o histórico clínico e a faturação. Só nas tabelas que dependem totalmente de outra (telefones e alergias, linhas de fatura, prescrições e tabelas de associação das cirurgias) se usou \cod{ON DELETE CASCADE}, para que os seus registos sejam apagados com o registo de que dependem.
+\end{itemize}
+
+O Excerto~\ref{lst:consulta} mostra, como exemplo, a criação da tabela \cod{Consulta}, que reúne vários destes casos: um atributo decimal, atributos opcionais, três chaves estrangeiras e a restrição de unicidade que garante que cada marcação dá origem, no máximo, a uma consulta. O \estr{script} completo encontra-se no Anexo~D.
+
+\begin{lstlisting}[style=sql, caption={Criação da tabela Consulta.}, label={lst:consulta}]
+CREATE TABLE IF NOT EXISTS `vetminho`.`Consulta` (
+  `id_consulta`    INT          NOT NULL,
+  `data_hora`      DATETIME     NOT NULL,
+  `tipo`           VARCHAR(20)  NOT NULL,
+  `peso`           DECIMAL(6,3) NOT NULL,
+  `temperatura`    DECIMAL(3,1) NOT NULL,
+  `observacoes`    TEXT         NULL DEFAULT NULL,
+  `diagnostico`    TEXT         NULL DEFAULT NULL,
+  `id_animal`      INT          NOT NULL,
+  `id_funcionario` INT          NOT NULL,
+  `id_marcacao`    INT          NULL DEFAULT NULL,
+  PRIMARY KEY (`id_consulta`),
+  UNIQUE INDEX `uq_consulta_marcacao` (`id_marcacao` ASC),
+  CONSTRAINT `fk_consulta_animal` FOREIGN KEY (`id_animal`)
+    REFERENCES `vetminho`.`Animal` (`id_animal`),
+  CONSTRAINT `fk_consulta_funcionario` FOREIGN KEY (`id_funcionario`)
+    REFERENCES `vetminho`.`Funcionario` (`id_funcionario`),
+  CONSTRAINT `fk_consulta_marcacao` FOREIGN KEY (`id_marcacao`)
+    REFERENCES `vetminho`.`Marcacao` (`id_marcacao`))
+ENGINE = InnoDB;
+\end{lstlisting}
+
+Algumas regras de negócio não podem ser expressas apenas com chaves e restrições de unicidade, como a atualização do estado das faturas, o desconto do \estr{stock} ou a ocupação das jaulas. Essas regras foram implementadas com gatilhos e procedimentos, apresentados na Secção~\ref{sec:programacao}.
 
 \section{Criação de Utilizadores da Base de Dados}
-\begin{instrucoes}
-[Definição dos utilizadores e respetivos privilégios de acesso. Considerar os
-utilizadores referidos na primeira parte do trabalho.]
-\end{instrucoes}
+\label{sec:utilizadores}
+
+Os utilizadores foram definidos a partir dos perfis identificados no levantamento de requisitos e das regras de controlo RC1 a RC8 (Capítulo~\ref{cap:requisitos}). Em vez de atribuir privilégios a cada utilizador, criou-se um papel (\cod{ROLE}) por perfil, com os privilégios desse perfil, e cada funcionário recebe o papel correspondente à sua função. Assim, quando a clínica contrata um novo veterinário, basta criar a conta e atribuir-lhe o papel \cod{r\_veterinario}. A Tabela~\ref{tab:papeis} resume os privilégios de cada papel.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Papéis da base de dados e respetivos privilégios.}
+  \label{tab:papeis}
+  \begin{tabular}{p{2.6cm} p{10.4cm}}
+    \toprule
+    \textbf{Papel} & \textbf{Privilégios}\\
+    \midrule
+    \cod{r\_diretora} & Consulta de todas as tabelas e vistas (RC5); gestão de funcionários, serviços, jaulas e turnos; alteração do preço de venda e da taxa de IVA dos medicamentos.\\
+    \cod{r\_veterinario} & Registo e alteração de consultas, prescrições, cirurgias, internamentos, vacinações e alergias (RC1); consulta dos dados de tutores, animais, marcações, medicamentos e lotes; execução do procedimento \cod{sp\_fechar\_consulta}.\\
+    \cod{r\_enfermeiro} & Registo de vacinações (RC2); apenas consulta do histórico clínico, das cirurgias e dos internamentos (RC8).\\
+    \cod{r\_rececionista} & Gestão de tutores, animais, espécies, raças, marcações, faturas e pagamentos, sem acesso aos dados clínicos (RC3).\\
+    \cod{r\_stock} & Gestão de medicamentos, lotes e fornecedores, sem acesso aos dados clínicos nem aos dos tutores e sem poder alterar o preço de venda (RC4, RC5).\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Foi criada uma conta para cada funcionário do povoamento, com o papel da sua função. O Excerto~\ref{lst:utilizadores} mostra parte do \estr{script} \cod{07\_utilizadores.sql}, com os privilégios do papel de rececionista e a criação da respetiva conta.
+
+\begin{lstlisting}[style=sql, caption={Papel de rececionista e criação de um utilizador (excerto).}, label={lst:utilizadores}]
+CREATE ROLE 'r_diretora', 'r_veterinario', 'r_enfermeiro',
+            'r_rececionista', 'r_stock';
+
+GRANT SELECT, INSERT, UPDATE ON vetminho.Tutor     TO 'r_rececionista';
+GRANT SELECT, INSERT, UPDATE ON vetminho.Animal    TO 'r_rececionista';
+GRANT SELECT, INSERT, UPDATE ON vetminho.Marcacao  TO 'r_rececionista';
+GRANT SELECT, INSERT, UPDATE ON vetminho.Fatura    TO 'r_rececionista';
+GRANT SELECT, INSERT         ON vetminho.Pagamento TO 'r_rececionista';
+GRANT SELECT ON vetminho.vw_fatura_resumo TO 'r_rececionista';
+
+CREATE USER 'beatriz'@'localhost' IDENTIFIED BY 'Vetminho#Beatriz1';
+GRANT 'r_rececionista' TO 'beatriz'@'localhost';
+SET DEFAULT ROLE ALL TO 'beatriz'@'localhost';
+\end{lstlisting}
+
+Várias regras de controlo ficam garantidas apenas pela forma como os privilégios foram atribuídos:
+
+\begin{itemize}
+  \item nenhum papel tem o privilégio \cod{DELETE} sobre as tabelas \cod{Fatura}, \cod{Animal} e \cod{Funcionario}, pelo que nenhum utilizador pode apagar faturas (RC6), animais ou funcionários (RC7); as faturas só podem ser anuladas, alterando o seu estado;
+  \item o preço de venda dos medicamentos só pode ser alterado pela diretora clínica, através de um privilégio de coluna (\cod{GRANT UPDATE (preco\_venda, taxa\_iva)}), enquanto o responsável de \estr{stock} pode alterar as restantes colunas da tabela \cod{Medicamento} (RC5);
+  \item o veterinário não tem privilégios sobre as tabelas \cod{Fatura} e \cod{Lote}, mas consegue fechar uma consulta através do procedimento \cod{sp\_fechar\_consulta}, que é executado com os privilégios de quem o criou (\cod{SQL SECURITY DEFINER}); deste modo, a fatura e o desconto do \estr{stock} só podem ser feitos da forma controlada definida no procedimento;
+  \item a conta do responsável de \estr{stock} do povoamento foi bloqueada (\cod{ACCOUNT LOCK}), por este funcionário se encontrar inativo.
+\end{itemize}
+
+As palavras-passe usadas no \estr{script} são apenas de exemplo; num sistema em funcionamento, cada funcionário definiria a sua.
 
 \section{Povoamento da Base de Dados}
-\begin{instrucoes}
-[Descrição do processo de povoamento da base de dados. Considerar apenas a
-inserção de \enquote{meia-dúzia} de registos por tabela.]
-\end{instrucoes}
+\label{sec:povoamento}
+
+O povoamento foi feito com o \estr{script} \cod{02\_povoamento.sql}, que insere entre quatro e quinze registos em cada uma das 25 tabelas. Os dados são fictícios, mas foram escolhidos de forma a serem coerentes com o caso de estudo e entre si, e a permitirem testar as interrogações, as vistas e os gatilhos. Por exemplo, há tutores com mais do que um animal e com mais do que um telefone, um animal falecido, consultas com e sem marcação, uma vacina com o reforço em atraso, um animal ainda internado e faturas pagas, parcialmente pagas e por pagar.
+
+Como os identificadores não são gerados automaticamente, os valores das chaves foram indicados em cada \cod{INSERT}. A ordem das inserções segue as dependências entre tabelas: primeiro as tabelas que não referem nenhuma outra (como \cod{Especie}, \cod{Codigo\_Postal}, \cod{Funcionario} ou \cod{Medicamento}) e só depois as que dependem delas, até às tabelas \cod{Linha\_Fatura} e \cod{Pagamento}. Assim, cada chave estrangeira refere sempre um registo que já existe. O Excerto~\ref{lst:povoamento} mostra a inserção dos animais, cujas chaves estrangeiras referem tutores e raças inseridos anteriormente.
+
+\begin{lstlisting}[style=sql, caption={Povoamento da tabela Animal.}, label={lst:povoamento}]
+INSERT INTO Animal (id_animal, nome, data_nascimento, sexo, microchip,
+                    estado, id_tutor, id_raca) VALUES
+  (1, 'Bobi',   '2019-04-12', 'M', '941000012345671', 'ativo',    1, 1),
+  (2, 'Luna',   '2021-08-03', 'F', '941000012345672', 'ativo',    1, 4),
+  (3, 'Max',    '2017-01-20', 'M', '941000012345673', 'ativo',    2, 2),
+  (4, 'Mia',    '2022-05-15', 'F', NULL,              'ativo',    3, 5),
+  (5, 'Tobias', '2010-11-02', 'M', '941000012345675', 'falecido', 4, 3),
+  (6, 'Floco',  '2023-02-28', 'M', NULL,              'ativo',    5, 6);
+\end{lstlisting}
+
+Os valores que resultam de regras de negócio foram inseridos de forma consistente: o preço unitário e a taxa de IVA das linhas de fatura são os do serviço ou medicamento na data da fatura, a data da próxima dose de cada vacinação corresponde à data da vacinação mais o intervalo de reforço da vacina, e o estado de cada fatura corresponde aos pagamentos registados. O \estr{script} foi testado executando-o sobre a base de dados vazia, logo após o \estr{script} de criação, sem qualquer erro. Os gatilhos da Secção~\ref{sec:programacao} são criados depois do povoamento, para não alterarem os dados de exemplo (por exemplo, o \estr{stock} dos lotes usados nas cirurgias já registadas).
 
 \section{Cálculo do Espaço da Base de Dados}
-\begin{instrucoes}
-[Cálculo do espaço inicial ocupado (1 registo por tabela) e da taxa de
-crescimento anual estimada, assumindo valores que considerem adequados para o
-vosso caso de aplicação. Devem ter em atenção o tipo de dados dos vários
-atributos das tabelas e o espaço que o MySQL reserva para cada um deles.
-Sugere-se a utilização de uma folha de cálculo para realizarem este cálculo.]
-\end{instrucoes}
+\label{sec:espaco}
+
+O espaço ocupado por um registo de cada tabela foi calculado somando o espaço que o MySQL reserva para cada atributo, de acordo com o seu tipo de dados \parencite{mysql8}. Foram usados os seguintes valores:
+
+\begin{itemize}
+  \item \cod{INT}: 4 bytes; \cod{DATE}: 3 bytes; \cod{DATETIME}: 5 bytes;
+  \item \cod{DECIMAL(M,D)}: a parte inteira e a parte decimal são guardadas em separado, ocupando 4 bytes por cada 9 dígitos e 1 a 4 bytes pelos dígitos restantes. Assim, \cod{DECIMAL(8,2)} ocupa 4 bytes, \cod{DECIMAL(6,3)} ocupa 4 bytes e \cod{DECIMAL(4,2)} e \cod{DECIMAL(3,1)} ocupam 2 bytes;
+  \item \cod{CHAR(n)}: $n$ bytes;
+  \item \cod{VARCHAR(n)}: até $n$ bytes de texto, mais 1 byte com o comprimento (ou 2 bytes quando o tamanho máximo pode ultrapassar 255 bytes, o que acontece com a codificação \cod{utf8mb4} a partir de \cod{VARCHAR(64)});
+  \item \cod{TEXT}: tamanho variável; assumiu-se uma média de 255 bytes de texto, mais 2 bytes com o comprimento.
+\end{itemize}
+
+Considerou-se, para os atributos de texto, o tamanho máximo declarado e um byte por carácter, uma vez que a maior parte do texto guardado usa apenas caracteres latinos. Não foram contabilizados o espaço dos índices nem a organização interna do InnoDB em páginas, pelo que os valores obtidos são uma estimativa do espaço dos dados e o espaço real em disco será superior.
+
+\textbf{Espaço inicial.} Com um registo em cada uma das 25 tabelas, a base de dados ocupa cerca de \textbf{3803 bytes} (aproximadamente 3,7~KB).
+
+\textbf{Crescimento anual.} Para estimar o crescimento, partiu-se dos números da clínica apresentados no Capítulo~\ref{cap:definicao-sistema}: cerca de 2500 animais registados, entre 15 e 20 consultas por dia (perto de 6400 por ano), oito jaulas e uma equipa de treze pessoas. A Tabela~\ref{tab:espaco} apresenta, para cada tabela, o espaço por registo, o número de registos novos esperado por ano e o crescimento anual resultante. O detalhe por atributo encontra-se no ficheiro \cod{calculo\_espaco.csv}, entregue com os \estr{scripts}.
+
+\input{capitulos/tabelas/espaco}
+
+A base de dados cresce cerca de \textbf{7,3~MB por ano} (7\,289\,075 bytes). As tabelas que mais contribuem são a \cod{Consulta}, a \cod{Marcacao}, a \cod{Prescricao} e a \cod{Linha\_Fatura}, por terem muitos registos e, nos dois primeiros casos, atributos de texto longos. Mesmo contando com os índices e com a organização interna do InnoDB, que podem multiplicar este valor por dois ou três, o volume ao fim de dez anos continua a ser pequeno para o MySQL e para o servidor previsto na análise de viabilidade, o que confirma a viabilidade técnica referida na Secção~\ref{sec:viabilidade}.
 
 \section{Definição e Caracterização de Vistas de Utilização em SQL}
-\begin{instrucoes}
-[Definição e justificação de um conjunto de vistas SQL (VIEW) que considerem
-necessárias ou úteis para a realização de algumas das consultas dos
-utilizadores da base de dados implementada.]
-\end{instrucoes}
+\label{sec:vistas}
+
+Foram definidas quatro vistas (\estr{script} \cod{03\_vistas.sql}) para consultas que os utilizadores fazem com frequência e que, de outro modo, obrigariam a escrever sempre as mesmas junções e agregações. As vistas servem também para controlar o acesso aos dados: um utilizador pode ter acesso a uma vista sem ter acesso às tabelas em que ela se baseia (Secção~\ref{sec:utilizadores}). A Tabela~\ref{tab:vistas} resume as vistas criadas.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Vistas criadas, requisitos que servem e utilizadores.}
+  \label{tab:vistas}
+  \begin{tabular}{p{3.6cm} p{6.4cm} p{1.4cm} p{2.2cm}}
+    \toprule
+    \textbf{Vista} & \textbf{O que apresenta} & \textbf{Req.} & \textbf{Utilizadores}\\
+    \midrule
+    \cod{vw\_historico\_clinico} & Consultas, cirurgias, vacinações e internamentos de cada animal, num formato comum (data, tipo de evento, descrição e responsável). & RM2 & Veterinários, enfermeiros\\
+    \cod{vw\_internamentos\_ativos} & Animais internados no momento, com o tutor, a jaula, os dias de internamento e o veterinário responsável. & RM5 & Veterinários, enfermeiros\\
+    \cod{vw\_stock\_medicamento} & \estr{Stock} total de cada medicamento, somando apenas os lotes dentro da validade, e o respetivo \estr{stock} mínimo. & RM7 & Resp.\ de \estr{stock}, veterinários\\
+    \cod{vw\_fatura\_resumo} & Cada fatura com o tutor, os contactos, o valor total com IVA, o valor pago e o valor em dívida. & RM10, RM15 & Rececionistas\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+A vista \cod{vw\_historico\_clinico} junta, com \cod{UNION ALL}, os quatro tipos de evento clínico, que estão guardados em tabelas diferentes. Com ela, o histórico completo de um animal (RM2) obtém-se com uma interrogação simples, como \cod{SELECT * FROM vw\_historico\_clinico WHERE id\_animal = 1 ORDER BY data}. A vista \cod{vw\_stock\_medicamento} responde diretamente ao RM7, filtrando os medicamentos cujo \estr{stock} total é inferior ao mínimo. A vista \cod{vw\_fatura\_resumo}, apresentada no Excerto~\ref{lst:vista-fatura}, calcula o total de cada fatura a partir das suas linhas, uma vez que o valor total é um atributo derivado e não está guardado, e o valor pago a partir dos pagamentos. As faturas por pagar (RM10) obtêm-se filtrando as faturas com o estado \enquote{emitida} ou \enquote{parcialmente paga}.
+
+\begin{lstlisting}[style=sql, caption={Vista com o resumo das faturas.}, label={lst:vista-fatura}]
+CREATE OR REPLACE VIEW vw_fatura_resumo AS
+SELECT f.id_fatura, f.data, f.estado, f.id_tutor, t.nome AS tutor, t.email,
+       (SELECT GROUP_CONCAT(tt.telefone SEPARATOR ', ')
+          FROM Tutor_Telefone tt WHERE tt.id_tutor = t.id_tutor) AS telefones,
+       tot.total,
+       COALESCE(pg.pago, 0) AS pago,
+       tot.total - COALESCE(pg.pago, 0) AS em_divida
+FROM Fatura f
+JOIN Tutor t ON f.id_tutor = t.id_tutor
+JOIN (SELECT id_fatura,
+             ROUND(SUM(quantidade * preco_unitario * (1 + taxa_iva / 100)), 2) AS total
+      FROM Linha_Fatura GROUP BY id_fatura) tot ON tot.id_fatura = f.id_fatura
+LEFT JOIN (SELECT id_fatura, SUM(valor) AS pago
+           FROM Pagamento GROUP BY id_fatura) pg ON pg.id_fatura = f.id_fatura;
+\end{lstlisting}
 
 \section{Tradução das Interrogações do Utilizador para SQL}
-\begin{instrucoes}
-[Tradução das interrogações do utilizador para instruções SQL.]
-\end{instrucoes}
+\label{sec:interrogacoes}
+
+Os requisitos de manipulação validados em Álgebra Relacional na Secção~\ref{sec:validacao-ar} (RM5, RM6, RM8, RM12 e RM17) foram traduzidos para SQL no \estr{script} \cod{04\_interrogacoes.sql}. Cada interrogação segue a expressão correspondente: as seleções ($\sigma$) passam para a cláusula \cod{WHERE}, as junções ($\bowtie$) para \cod{JOIN ... ON}, as projeções ($\pi$) para a lista do \cod{SELECT}, a diferença para \cod{NOT IN} e o agrupamento ($\mathcal{G}$) para \cod{GROUP BY} com \cod{COUNT}. Os parâmetros das interrogações (o tipo de jaula, a data, o mês e o momento) são indicados em variáveis (\cod{SET @...}), para que possam ser alterados sem mudar a interrogação.
+
+\begin{lstlisting}[style=sql, caption={Tradução para SQL dos requisitos RM5, RM6, RM8, RM12 e RM17.}, label={lst:interrogacoes}]
+-- RM5: Animais internados, com jaula, data de entrada e veterinário
+SELECT a.nome AS animal, i.id_jaula, i.data_hora_entrada, f.nome AS veterinario
+FROM Internamento i
+JOIN Animal a      ON i.id_animal = a.id_animal
+JOIN Funcionario f ON i.id_funcionario = f.id_funcionario
+WHERE i.data_hora_alta IS NULL;
+
+-- RM6: Jaulas livres de um determinado tipo
+SET @tipo = 'pequena' COLLATE utf8mb4_unicode_ci;
+SELECT j.id_jaula
+FROM Jaula j
+WHERE j.tipo = @tipo
+  AND j.id_jaula NOT IN (SELECT id_jaula FROM Internamento
+                         WHERE data_hora_alta IS NULL);
+
+-- RM8: Lotes que expiram nos próximos 30 dias, com a quantidade
+SET @d = CURDATE();
+SELECT l.id_lote, l.num_lote, m.nome_comercial, l.data_validade,
+       l.quantidade_disponivel
+FROM Lote l
+JOIN Medicamento m ON l.id_medicamento = m.id_medicamento
+WHERE l.data_validade BETWEEN @d AND @d + INTERVAL 30 DAY;
+
+-- RM12: Número de consultas de cada veterinário num dado mês
+SET @inicio_mes = '2026-12-01';
+SELECT f.id_funcionario, f.nome, COUNT(c.id_consulta) AS num_consultas
+FROM Consulta c
+JOIN Funcionario f ON c.id_funcionario = f.id_funcionario
+WHERE c.data_hora >= @inicio_mes
+  AND c.data_hora <  @inicio_mes + INTERVAL 1 MONTH
+GROUP BY f.id_funcionario, f.nome;
+
+-- RM17: Veterinários e enfermeiros de serviço num dado momento
+SET @t = '2026-12-01 14:00:00';
+SELECT f.id_funcionario, f.nome, f.funcao
+FROM Turno t
+JOIN Funcionario f ON t.id_funcionario = f.id_funcionario
+WHERE @t BETWEEN t.data_hora_inicio AND t.data_hora_fim
+  AND f.funcao IN ('veterinário', 'enfermeiro');
+\end{lstlisting}
+
+Na interrogação do RM12, a condição sobre o mês foi escrita como um intervalo de datas e não com as funções \cod{MONTH} e \cod{YEAR}, usadas na expressão em Álgebra Relacional. O resultado é o mesmo, mas, ao aplicar uma função à coluna \cod{data\_hora}, o MySQL deixaria de poder usar o índice sobre essa coluna (Secção~\ref{sec:indices}). As interrogações foram testadas sobre os dados do povoamento e devolveram os resultados esperados: por exemplo, o RM5 devolve o único animal internado e o RM6 devolve a única jaula pequena que está livre. A interrogação do RM8 não devolve resultados na data atual, porque nenhum lote do povoamento expira nos 30 dias seguintes; com \cod{@d = '2027-06-15'} devolve o lote de Metacam.
 
 \section{Indexação do Sistema de Dados}
-\begin{instrucoes}
-[Apresentação de eventuais razões para definir um conjunto de índices sobre
-uma ou mais tabelas da base de dados criada. Definição e justificação dos
-índices criados.]
-\end{instrucoes}
+\label{sec:indices}
+
+O MySQL cria automaticamente um índice para cada chave primária, chave estrangeira e restrição \cod{UNIQUE}, pelo que as junções e as pesquisas por identificador, NIF ou microchip já são eficientes. Foram criados índices adicionais (\estr{script} \cod{05\_indices.sql}) apenas para as colunas usadas nas condições das interrogações e das vistas que não estavam já indexadas, apresentadas na Tabela~\ref{tab:indices}.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Índices criados e respetiva justificação.}
+  \label{tab:indices}
+  \begin{tabular}{p{3.4cm} p{4.2cm} p{5.4cm}}
+    \toprule
+    \textbf{Índice} & \textbf{Tabela (colunas)} & \textbf{Justificação}\\
+    \midrule
+    \cod{idx\_internamento\_alta} & \cod{Internamento} (\cod{data\_hora\_alta}) & Procura dos internamentos ativos (RM5, RM6, vista \cod{vw\_internamentos\_ativos} e gatilho das jaulas).\\
+    \cod{idx\_lote\_validade} & \cod{Lote} (\cod{data\_validade}) & Pesquisa de lotes por intervalo de validade (RM8).\\
+    \cod{idx\_consulta\_data} & \cod{Consulta} (\cod{data\_hora}) & Contagem de consultas num intervalo de datas (RM12); é a tabela que mais cresce.\\
+    \cod{idx\_turno\_periodo} & \cod{Turno} (\cod{data\_hora\_inicio}, \cod{data\_hora\_fim}) & Procura dos turnos que contêm um dado momento (RM17).\\
+    \cod{idx\_vacinacao\_proxima} & \cod{Vacinacao} (\cod{data\_proxima\_dose}) & Procura de vacinas em atraso ou com reforço nos próximos 30 dias (RM4).\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{lstlisting}[style=sql, caption={Criação de dois dos índices.}, label={lst:indices}]
+CREATE INDEX idx_lote_validade ON Lote (data_validade);
+CREATE INDEX idx_consulta_data ON Consulta (data_hora);
+\end{lstlisting}
+
+Não foram criados mais índices porque cada índice ocupa espaço e torna mais lentas as inserções e alterações, que têm de o atualizar. Com os poucos registos do povoamento, o comando \cod{EXPLAIN} mostra que o MySQL prefere, por vezes, ler a tabela completa, por ser mais rápido do que usar o índice; os índices tornam-se úteis à medida que as tabelas crescem, o que, no caso das consultas, marcações e vacinações, acontece ao ritmo de milhares de registos por ano (Secção~\ref{sec:espaco}).
 
 \section{Implementação de Procedimentos, Funções e Gatilhos}
-\begin{instrucoes}
-[Descrição dos procedimentos, funções e gatilhos implementados. Apresentar a
-razão da sua criação e explicar o seu funcionamento. Um dos exemplos criados
-deverá incluir um caso concreto de aplicação de transações.]
-\end{instrucoes}
+\label{sec:programacao}
+
+O \estr{script} \cod{06\_programacao.sql} implementa as regras de negócio que não podem ser garantidas apenas pela estrutura das tabelas: uma função, um procedimento com uma transação e quatro gatilhos, resumidos na Tabela~\ref{tab:programacao}. Quando uma regra é violada, é lançado um erro com \cod{SIGNAL SQLSTATE '45000'} e uma mensagem que explica o problema, e a operação não é feita.
+
+\begin{table}[H]
+  \centering\small
+  \caption{Função, procedimento e gatilhos implementados.}
+  \label{tab:programacao}
+  \begin{tabular}{p{4cm} p{7.4cm} p{1.6cm}}
+    \toprule
+    \textbf{Objeto} & \textbf{Função} & \textbf{Req.}\\
+    \midrule
+    \cod{fn\_total\_fatura} (função) & Calcula o valor total de uma fatura, com IVA, a partir das suas linhas. & RD23, RD24\\
+    \cod{sp\_fechar\_consulta} (procedimento) & Fecha uma consulta numa única transação: diagnóstico, prescrição, desconto do \estr{stock} e fatura. & RM18\\
+    \cod{trg\_pagamento\_valida} & Antes de um pagamento, impede pagar faturas anuladas ou pagar mais do que o valor em dívida. & RD35\\
+    \cod{trg\_pagamento\_estado} & Depois de um pagamento, atualiza o estado da fatura para \enquote{paga} ou \enquote{parcialmente paga}. & RD35\\
+    \cod{trg\_internamento\_jaula} & Antes de um internamento, impede usar uma jaula que já está ocupada. & RD34\\
+    \cod{trg\_cirurgia\_lote\_stock} & Ao registar os lotes gastos numa cirurgia, verifica e desconta o \estr{stock} do lote. & RD14\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection*{Função \cod{fn\_total\_fatura}}
+
+O valor total de uma fatura é um atributo derivado (Capítulo~\ref{cap:modelacao-conceptual}), pelo que não é guardado na tabela \cod{Fatura}. A função calcula-o somando, para cada linha, a quantidade vezes o preço unitário com o IVA aplicado. É usada pelos gatilhos dos pagamentos e pode ser usada em qualquer interrogação, por exemplo \cod{SELECT id\_fatura, fn\_total\_fatura(id\_fatura) FROM Fatura}.
+
+\begin{lstlisting}[style=sql, caption={Função que calcula o total de uma fatura.}, label={lst:funcao}]
+CREATE FUNCTION fn_total_fatura (p_id_fatura INT)
+RETURNS DECIMAL(10,2)
+READS SQL DATA
+BEGIN
+  RETURN (SELECT COALESCE(ROUND(SUM(quantidade * preco_unitario
+                                    * (1 + taxa_iva / 100)), 2), 0)
+          FROM Linha_Fatura
+          WHERE id_fatura = p_id_fatura);
+END$$
+\end{lstlisting}
+
+\subsection*{Procedimento \cod{sp\_fechar\_consulta}: aplicação de transações}
+
+O requisito RM18 estabelece que fechar uma consulta é uma operação única: ou fica tudo registado, ou nada. Fechar uma consulta implica alterar quatro tabelas: registar o diagnóstico na \cod{Consulta}, registar a prescrição na \cod{Prescricao}, descontar do \cod{Lote} as unidades vendidas e emitir a \cod{Fatura}, com as suas linhas. Se, por exemplo, o lote não tiver \estr{stock} suficiente depois de a prescrição ter sido registada, a base de dados ficaria inconsistente: haveria uma prescrição com medicamento vendido, mas sem desconto do \estr{stock} nem fatura. Por isso, o procedimento executa todos os passos dentro de uma transação, como mostra o Excerto~\ref{lst:procedimento}.
+
+\begin{lstlisting}[style=sql, caption={Estrutura da transação do procedimento sp\_fechar\_consulta (excerto).}, label={lst:procedimento}]
+CREATE PROCEDURE sp_fechar_consulta (IN p_id_consulta INT, IN p_diagnostico TEXT,
+  IN p_id_medicamento INT, IN p_id_lote INT, IN p_quantidade INT,
+  IN p_dose VARCHAR(50), IN p_frequencia VARCHAR(50), IN p_duracao INT)
+BEGIN
+  DECLARE v_id_tutor INT;  DECLARE v_tipo VARCHAR(20);
+  DECLARE v_id_servico INT; DECLARE v_id_fatura INT; DECLARE v_stock INT;
+
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION
+  BEGIN
+    ROLLBACK;       -- desfaz tudo o que foi feito na transação
+    RESIGNAL;       -- devolve o erro a quem chamou o procedimento
+  END;
+
+  START TRANSACTION;
+  -- (verifica se a consulta existe e se ainda não foi faturada)
+
+  -- 1. Diagnóstico
+  UPDATE Consulta SET diagnostico = p_diagnostico
+  WHERE id_consulta = p_id_consulta;
+
+  -- 2. Prescrição e desconto do stock
+  INSERT INTO Prescricao (id_consulta, id_medicamento, dose, frequencia,
+                          duracao, quantidade, id_lote)
+  VALUES (p_id_consulta, p_id_medicamento, p_dose, p_frequencia,
+          p_duracao, p_quantidade, p_id_lote);
+  SELECT quantidade_disponivel INTO v_stock FROM Lote
+  WHERE id_lote = p_id_lote FOR UPDATE;
+  IF v_stock < p_quantidade THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stock insuficiente no lote indicado.';
+  END IF;
+  UPDATE Lote SET quantidade_disponivel = quantidade_disponivel - p_quantidade
+  WHERE id_lote = p_id_lote;
+
+  -- 3. Fatura com número sequencial e linhas do serviço e do medicamento
+  SELECT COALESCE(MAX(id_fatura), 0) + 1 INTO v_id_fatura FROM Fatura FOR UPDATE;
+  INSERT INTO Fatura (id_fatura, data, estado, id_tutor, id_consulta)
+  VALUES (v_id_fatura, CURDATE(), 'emitida', v_id_tutor, p_id_consulta);
+  -- (inserção das linhas da fatura)
+
+  COMMIT;           -- só aqui as alterações ficam definitivas
+END$$
+\end{lstlisting}
+
+A transação começa em \cod{START TRANSACTION} e as alterações só ficam definitivas no \cod{COMMIT} final. Se qualquer instrução falhar, seja por um erro do MySQL (por exemplo, uma prescrição repetida, que viola a chave primária) seja por um erro lançado pelo próprio procedimento (consulta inexistente ou já faturada, lote de outro medicamento ou \estr{stock} insuficiente), o \cod{EXIT HANDLER} executa \cod{ROLLBACK} e todas as alterações feitas até esse momento são desfeitas. As cláusulas \cod{FOR UPDATE} bloqueiam as linhas lidas até ao fim da transação, o que impede que dois funcionários, ao mesmo tempo, vendam as mesmas unidades de um lote ou emitam duas faturas com o mesmo número. O procedimento foi testado pedindo 999 unidades de um lote com 50: foi devolvido o erro de \estr{stock} insuficiente e o diagnóstico e a prescrição, que já tinham sido registados dentro da transação, foram desfeitos. Com uma quantidade válida, o diagnóstico, a prescrição, o desconto do \estr{stock} e a fatura ficaram todos registados.
+
+\subsection*{Gatilhos}
+
+Os dois gatilhos da tabela \cod{Pagamento} garantem o requisito RD35. O primeiro (Excerto~\ref{lst:gatilho}) é executado antes de cada pagamento e recusa-o se a fatura estiver anulada ou se o valor pago passar a exceder o total da fatura. O segundo é executado depois de cada pagamento e atualiza o estado da fatura, comparando o valor pago com o total calculado pela função \cod{fn\_total\_fatura}. Assim, o estado da fatura nunca fica desatualizado em relação aos pagamentos.
+
+\begin{lstlisting}[style=sql, caption={Gatilho que valida os pagamentos.}, label={lst:gatilho}]
+CREATE TRIGGER trg_pagamento_valida
+BEFORE INSERT ON Pagamento
+FOR EACH ROW
+BEGIN
+  DECLARE v_estado VARCHAR(20);
+  DECLARE v_pago   DECIMAL(10,2);
+
+  SELECT estado INTO v_estado FROM Fatura WHERE id_fatura = NEW.id_fatura;
+  IF v_estado = 'anulada' THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'Não é possível pagar uma fatura anulada.';
+  END IF;
+
+  SELECT COALESCE(SUM(valor), 0) INTO v_pago
+  FROM Pagamento WHERE id_fatura = NEW.id_fatura;
+  IF v_pago + NEW.valor > fn_total_fatura(NEW.id_fatura) THEN
+    SIGNAL SQLSTATE '45000'
+      SET MESSAGE_TEXT = 'O pagamento excede o valor em dívida da fatura.';
+  END IF;
+END$$
+\end{lstlisting}
+
+O gatilho \cod{trg\_internamento\_jaula} garante que uma jaula só tem um internamento ativo de cada vez (RD34): antes de registar um internamento, verifica se já existe outro na mesma jaula sem data de alta. O gatilho \cod{trg\_cirurgia\_lote\_stock} mantém o \estr{stock} atualizado quando são usados medicamentos numa cirurgia: antes de registar o gasto de um lote, verifica se há unidades suficientes e desconta-as da quantidade disponível. Todos os gatilhos foram testados: um pagamento que completava uma fatura passou o seu estado para \enquote{paga}, um pagamento superior ao valor em dívida e um internamento numa jaula ocupada foram recusados com a respetiva mensagem, e o registo de um lote numa cirurgia reduziu o \estr{stock} desse lote.

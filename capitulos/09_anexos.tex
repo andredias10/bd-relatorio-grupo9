@@ -4,12 +4,6 @@
 \chapter*{Anexos}
 \addcontentsline{toc}{chapter}{Anexos}
 
-\begin{instrucoes}
-[Elementos complementares (textos, diagramas, questionários, tabelas de
-apoio, entre outros) que não foram incluídos no texto do corpo do relatório,
-mas que são importantes para o entendimento do projeto desenvolvido.]
-\end{instrucoes}
-
 % Anexos previstos (Grupo 9) -- preencher ou retirar os que não forem usados.
 % Cada anexo deve ser referido no texto do capítulo respetivo.
 
@@ -41,11 +35,16 @@ mas que são importantes para o entendimento do projeto desenvolvido.]
 
 \section*{Anexo D -- Scripts SQL}
 \phantomsection\addcontentsline{toc}{section}{Anexo D -- Scripts SQL}
-\begin{instrucoes}
-[Scripts de criação, povoamento, vistas, interrogações, índices, programação
-e utilizadores (cap.~6). Exemplo:
-\texttt{\textbackslash lstinputlisting[style=sql, caption=\{...\}]\{sql/01\_create.sql\}}]
-\end{instrucoes}
+Os \estr{scripts} SQL completos da base de dados, pela ordem em que devem ser executados. Os ficheiros são também entregues na pasta \cod{sql}, juntamente com o ficheiro \cod{calculo\_espaco.csv} usado no cálculo do espaço (Secção~\ref{sec:espaco}).
+
+\lstinputlisting[style=sql, caption={Criação do esquema e das tabelas (\texttt{01\_criacao.sql}).}]{entrega/sql/01_criacao.sql}
+\lstinputlisting[style=sql, caption={Povoamento (\texttt{02\_povoamento.sql}).}]{entrega/sql/02_povoamento.sql}
+\lstinputlisting[style=sql, caption={Vistas (\texttt{03\_vistas.sql}).}]{entrega/sql/03_vistas.sql}
+\lstinputlisting[style=sql, caption={Interrogações (\texttt{04\_interrogacoes.sql}).}]{entrega/sql/04_interrogacoes.sql}
+\lstinputlisting[style=sql, caption={Índices (\texttt{05\_indices.sql}).}]{entrega/sql/05_indices.sql}
+\lstinputlisting[style=sql, caption={Função, procedimento e gatilhos (\texttt{06\_programacao.sql}).}]{entrega/sql/06_programacao.sql}
+\lstinputlisting[style=sql, caption={Utilizadores e privilégios (\texttt{07\_utilizadores.sql}).}]{entrega/sql/07_utilizadores.sql}
+\lstinputlisting[style=sql, caption={Testes do procedimento, da função e dos gatilhos (\texttt{08\_testes.sql}).}]{entrega/sql/08_testes.sql}
 
 % -----------------------------------------------------------------------------
 %  Declaração de integridade (exigida no ponto "Código de Conduta" do enunciado)
@@ -153,6 +152,44 @@ figuras e anexos e a uniformização da apresentação gráfica do
 relatório. Incluiu ainda correções pontuais de português e coerência no discurso.
     \item \textbf{Revisão e validação pelo grupo:} O grupo aprovou a maior parte da
 conversão e apontou apenas alguns aspetos de estilo, como as quebras de página.
+  \end{itemize}
+
+  \item \textbf{Modelação lógica (validação com Álgebra Relacional)}
+  \begin{itemize}
+    \item \textbf{Contributo da ferramenta:} Comparação das expressões em Álgebra Relacional do Capítulo~5 com o texto dos requisitos de manipulação e com as interrogações SQL. A ferramenta detetou duas diferenças e corrigiu as expressões e as árvores de execução: no RM8 faltava projetar a quantidade disponível dos lotes, e no RM17 faltava a seleção que restringe o resultado a veterinários e enfermeiros.
+    \item \textbf{Revisão e validação pelo grupo:} O grupo confirmou que as diferenças existiam, pediu a correção e verificou que as expressões corrigidas correspondem às interrogações SQL da Secção~6.6.
+  \end{itemize}
+
+  \item \textbf{Implementação física: preparação do ambiente e criação das tabelas}
+  \begin{itemize}
+    \item \textbf{Contributo da ferramenta:} Instruções passo a passo para instalar o MySQL e o MySQL Workbench, resolver problemas de instalação (a versão mais recente do Workbench não abre modelos, pelo que foi instalada a versão 8.0) e gerar o \estr{script} de criação a partir do modelo lógico com o \estr{Forward Engineering}. A ferramenta não escreveu o \estr{script} de criação, que foi gerado pelo Workbench a partir do modelo do grupo.
+    \item \textbf{Revisão e validação pelo grupo:} O grupo executou todos os passos, gerou e executou o \estr{script} e confirmou que as 25 tabelas do modelo lógico foram criadas.
+  \end{itemize}
+
+  \item \textbf{Implementação física: povoamento}
+  \begin{itemize}
+    \item \textbf{Contributo da ferramenta:} Geração dos dados fictícios de exemplo para as 25 tabelas, a partir das colunas do \estr{script} de criação e dos domínios definidos no Capítulo~4, e indicação da ordem das inserções de acordo com as chaves estrangeiras. Os nomes, NIF, contactos, moradas, preços, datas e quantidades foram inventados pela ferramenta; os nomes comerciais dos medicamentos são de produtos veterinários reais, com preços fictícios, e as taxas de IVA são pressupostos.
+    \item \textbf{Revisão e validação pelo grupo:} O grupo construiu o \estr{script}, executou-o tabela a tabela e depois completo sobre a base de dados vazia, e corrigiu os erros encontrados (inserções repetidas e consultas de teste no meio do \estr{script}). Foram ainda corrigidas duas incoerências: um animal com alergia à penicilina a quem era dado um antibiótico dessa família, e o nome da diretora clínica, que não coincidia com o do Capítulo~2.
+  \end{itemize}
+
+  \item \textbf{Implementação física: vistas, interrogações, índices, função, procedimento, gatilhos e utilizadores}
+  \begin{itemize}
+    \item \textbf{Contributo da ferramenta:} Escrita dos \estr{scripts} \cod{03\_vistas.sql}, \cod{04\_interrogacoes.sql}, \cod{05\_indices.sql}, \cod{06\_programacao.sql}, \cod{07\_utilizadores.sql} e \cod{08\_testes.sql}, a partir dos requisitos de manipulação, de descrição e de controlo do Capítulo~3 e das expressões em Álgebra Relacional do Capítulo~5, incluindo o procedimento com transação exigido pelo enunciado (RM18) e os testes de cada objeto.
+    \item \textbf{Revisão e validação pelo grupo:} O grupo executou todos os \estr{scripts} no MySQL e correu as interrogações e os testes do procedimento, da função, dos gatilhos e dos privilégios (incluindo a ligação com a conta da rececionista), confirmando que todos deram o resultado esperado. Durante os testes foi detetado um erro na interrogação do RM6 (comparação entre textos com regras de ordenação diferentes), que foi corrigido.
+  \end{itemize}
+
+  \item \textbf{Cálculo do espaço da base de dados}
+  \begin{itemize}
+    \item \textbf{Contributo da ferramenta:} Cálculo do espaço por registo de cada tabela a partir dos tipos de dados do \estr{script} de criação, estimativa do número de registos novos por ano a partir dos números da clínica apresentados no Capítulo~2, e produção da folha de cálculo \cod{calculo\_espaco.csv} e da Tabela~\ref{tab:espaco}.
+    \item \textbf{Revisão e validação pelo grupo:}
+O grupo reviu os pressupostos do número de registos anuais e considerou-os coerentes com a dimensão da clínica descrita no Capítulo~2.
+  \end{itemize}
+
+  \item \textbf{Redação do relatório}
+  \begin{itemize}
+    \item \textbf{Contributo da ferramenta:} Redação do texto do Capítulo~6, a partir dos \estr{scripts}, e de uma primeira versão do Resumo e do Capítulo~7 (Conclusões e Trabalho Futuro), bem como a inclusão dos \estr{scripts} no Anexo~D.
+    \item \textbf{Revisão e validação pelo grupo:}
+O grupo leu e reviu estes textos, confirmou que descrevem o que foi implementado e testado, sem lhes fazer alterações significativas.
   \end{itemize}
 \end{itemize}
 \endgroup

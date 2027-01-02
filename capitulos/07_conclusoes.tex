@@ -4,9 +4,19 @@
 \chapter{Conclusões e Trabalho Futuro}
 \label{cap:conclusoes}
 
-\begin{instrucoes}
-[Síntese conclusiva do trabalho realizado. Enumeração e análise de aspetos
-positivos e negativos identificados durante o processo de desenvolvimento do
-sistema de bases de dados. Identificação de possíveis melhorias, se
-justificáveis, e desenvolvimentos futuros.]
-\end{instrucoes}
+Este trabalho teve como objetivo conceber e implementar um Sistema de Bases de Dados relacional que reunisse num só sistema a informação da \nomeclinica{}, hoje dispersa entre fichas em papel, uma folha de Excel e um programa de faturação independente. Esse objetivo foi atingido: a base de dados implementada guarda os tutores e os animais, o histórico clínico completo (consultas, prescrições, cirurgias, vacinações e internamentos), o \estr{stock} da farmácia por lote, a escala de turnos e a faturação, e responde aos requisitos levantados com a clínica.
+
+O desenvolvimento seguiu as etapas da metodologia da unidade curricular, e cada etapa serviu de base à seguinte. Os requisitos, organizados em requisitos de descrição, de manipulação e de controlo, orientaram a modelação conceptual; o modelo conceptual foi convertido num modelo lógico com 25 relações, normalizado até à 3FN e validado com a tradução de requisitos de manipulação para Álgebra Relacional; e essas mesmas expressões foram depois traduzidas para SQL e testadas sobre a base de dados implementada. Esta ligação entre as etapas permitiu detetar e corrigir erros cedo, como as duas diferenças encontradas entre as expressões em Álgebra Relacional e o texto dos requisitos RM8 e RM17.
+
+\textbf{Aspetos positivos.} Destacam-se a coerência entre os requisitos, os modelos e a implementação; o facto de as principais regras de negócio serem garantidas pela própria base de dados, e não apenas pelas aplicações que a usem, através de chaves, restrições de unicidade, gatilhos e privilégios; a utilização de uma transação para fechar uma consulta, que impede que fiquem registos a meio quando algum passo falha; e o controlo de acessos por papéis, que traduz diretamente as regras de controlo levantadas com a clínica. Todos os \estr{scripts} e objetos foram testados, incluindo os casos de erro.
+
+\textbf{Aspetos negativos e limitações.} Sendo um caso de estudo, as entrevistas, o inquérito e os dados de povoamento são fictícios, pelo que os requisitos e as estimativas de crescimento não foram validados com uma clínica real. Algumas regras ficaram por garantir na base de dados: os gatilhos atuam apenas na inserção de registos, e não na sua alteração ou remoção; as alergias são guardadas como texto livre, o que não permite verificar automaticamente se um medicamento prescrito é incompatível com uma alergia do animal; e os identificadores são atribuídos manualmente, em vez de serem gerados pelo SGBD. Por fim, o planeamento inicial não foi seguido até ao fim, o que concentrou grande parte da implementação física nas últimas semanas do projeto.
+
+\textbf{Trabalho futuro.} Como desenvolvimentos futuros, propõe-se:
+\begin{itemize}
+  \item desenvolver uma aplicação com interface gráfica para a receção, os consultórios e a farmácia, que use as vistas, o procedimento e os privilégios já definidos;
+  \item gerar automaticamente os identificadores (\cod{AUTO\_INCREMENT}) e estender os gatilhos às operações de alteração e remoção;
+  \item enviar avisos automáticos aos tutores sobre os reforços de vacinas e alertar o responsável de \estr{stock} para os lotes a expirar e os medicamentos abaixo do mínimo, por exemplo com eventos agendados do MySQL;
+  \item associar as alergias a substâncias ativas, para impedir a prescrição de medicamentos incompatíveis;
+  \item definir uma política de cópias de segurança e um registo de auditoria das alterações aos dados clínicos e à faturação.
+\end{itemize}

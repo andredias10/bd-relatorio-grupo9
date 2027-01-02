@@ -14,7 +14,7 @@ INSERT INTO Codigo_Postal (codigo_postal, localidade) VALUES
   ('4750-110', 'Barcelos');
 
 INSERT INTO Funcionario (id_funcionario, nome, nif, telefone, email, data_admissao, estado, funcao, cedula, especialidade) VALUES
-  (1, 'Helena Carvalho', '201234567', '912345678', 'helena@vetminho.pt', '2015-03-02', 'ativo',   'diretora clínica',       NULL,    NULL),
+  (1, 'Helena Faria', '201234567', '912345678', 'helena@vetminho.pt', '2015-03-02', 'ativo',   'diretora clínica',       NULL,    NULL),
   (2, 'Miguel Antunes',  '202345678', '913456789', 'miguel@vetminho.pt', '2017-09-15', 'ativo',   'veterinário',            '4521',  'Cirurgia'),
   (3, 'Joana Pires',     '203456789', '914567890', 'joana@vetminho.pt',  '2019-01-07', 'ativo',   'veterinário',            '5102',  'Medicina interna'),
   (4, 'Carlos Mendes',   '204567890', '915678901', 'carlos@vetminho.pt', '2020-06-01', 'ativo',   'enfermeiro',             NULL,    NULL),
@@ -191,4 +191,4 @@ INSERT INTO Linha_Fatura (id_fatura, num_linha, quantidade, preco_unitario, taxa
   (2, '2026-10-12', 128.08, 'MB Way',     2),   -- F2 paga
   (3, '2026-10-21', 100.00, 'numerário',  3),   -- F3 paga em 2 vezes...
   (4, '2026-11-05', 133.70, 'multibanco', 3),   -- ...100,00 + 133,70 = 233,70
-  (5, '2026-11-03',  40.00, 'MB Way',     4);   -- F4 só 40 € de 90,75 → parcialmente paga
+  (5, '2026-11-03',  40.00, 'MB Way',     4);   -- F4 só 40 euros de 90,75: parcialmente paga
