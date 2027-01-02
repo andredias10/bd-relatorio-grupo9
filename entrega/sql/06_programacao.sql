@@ -6,6 +6,9 @@ DROP TRIGGER   IF EXISTS trg_pagamento_valida;
 DROP TRIGGER   IF EXISTS trg_pagamento_estado;
 DROP TRIGGER   IF EXISTS trg_internamento_jaula;
 DROP TRIGGER   IF EXISTS trg_cirurgia_lote_stock;
+DROP TRIGGER   IF EXISTS trg_vacinacao_lote;
+DROP TRIGGER   IF EXISTS trg_cirurgia_responsavel;
+DROP TRIGGER   IF EXISTS trg_cirurgia_participante;
 
 DELIMITER $$
 
@@ -46,6 +49,7 @@ BEGIN
   DECLARE v_id_servico INT;
   DECLARE v_id_fatura  INT;
   DECLARE v_stock      INT;
+  DECLARE v_validade   DATE;
 
   -- Qualquer erro desfaz a transação e é devolvido a quem chamou
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
@@ -81,13 +85,16 @@ BEGIN
             IF(p_id_lote IS NULL, NULL, p_quantidade), p_id_lote);
 
     IF p_id_lote IS NOT NULL THEN
-      SELECT quantidade_disponivel INTO v_stock
+      SELECT quantidade_disponivel, data_validade INTO v_stock, v_validade
       FROM Lote
       WHERE id_lote = p_id_lote AND id_medicamento = p_id_medicamento
       FOR UPDATE;
 
       IF v_stock IS NULL THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'O lote indicado não é deste medicamento.';
+      END IF;
+      IF v_validade < CURDATE() THEN
+        SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'O lote indicado está fora da validade.';
       END IF;
       IF v_stock < p_quantidade THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stock insuficiente no lote indicado.';
@@ -180,17 +187,26 @@ BEGIN
 END$$
 
 -- =============================================================================
--- GATILHO trg_cirurgia_lote_stock (gestão de stock)
+-- GATILHO trg_cirurgia_lote_stock (RD31, RD32)
 -- Quando se regista o gasto de um lote numa cirurgia, desconta essas unidades
--- do lote; se não houver unidades suficientes, o registo é recusado.
+-- do lote; se o lote estiver fora da validade na data da cirurgia ou não tiver
+-- unidades suficientes, o registo é recusado.
 -- =============================================================================
 CREATE TRIGGER trg_cirurgia_lote_stock
 BEFORE INSERT ON Cirurgia_Lote
 FOR EACH ROW
 BEGIN
-  DECLARE v_stock INT;
+  DECLARE v_stock    INT;
+  DECLARE v_validade DATE;
+  DECLARE v_data     DATE;
 
-  SELECT quantidade_disponivel INTO v_stock FROM Lote WHERE id_lote = NEW.id_lote;
+  SELECT quantidade_disponivel, data_validade INTO v_stock, v_validade
+  FROM Lote WHERE id_lote = NEW.id_lote;
+  SELECT DATE(data_hora) INTO v_data FROM Cirurgia WHERE id_cirurgia = NEW.id_cirurgia;
+
+  IF v_validade < v_data THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'O lote indicado está fora da validade.';
+  END IF;
   IF v_stock < NEW.quantidade THEN
     SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stock insuficiente no lote para esta cirurgia.';
   END IF;
@@ -198,6 +214,67 @@ BEGIN
   UPDATE Lote
   SET quantidade_disponivel = quantidade_disponivel - NEW.quantidade
   WHERE id_lote = NEW.id_lote;
+END$$
+
+-- =============================================================================
+-- GATILHO trg_vacinacao_lote (RD31, RD32, RD33)
+-- Ao registar uma vacinação: recusa lotes que não sejam de vacinas, fora da
+-- validade ou sem stock; calcula a data da próxima dose a partir do intervalo
+-- de reforço da vacina; e desconta uma unidade do lote.
+-- =============================================================================
+CREATE TRIGGER trg_vacinacao_lote
+BEFORE INSERT ON Vacinacao
+FOR EACH ROW
+BEGIN
+  DECLARE v_stock     INT;
+  DECLARE v_validade  DATE;
+  DECLARE v_intervalo INT;
+
+  SELECT l.quantidade_disponivel, l.data_validade, m.intervalo_reforco
+  INTO v_stock, v_validade, v_intervalo
+  FROM Lote l
+  JOIN Medicamento m ON l.id_medicamento = m.id_medicamento
+  WHERE l.id_lote = NEW.id_lote;
+
+  IF v_intervalo IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'O lote indicado não é de uma vacina.';
+  END IF;
+  IF v_validade < NEW.data THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'O lote indicado está fora da validade.';
+  END IF;
+  IF v_stock < 1 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stock insuficiente no lote desta vacina.';
+  END IF;
+
+  SET NEW.data_proxima_dose = NEW.data + INTERVAL v_intervalo DAY;
+
+  UPDATE Lote SET quantidade_disponivel = quantidade_disponivel - 1
+  WHERE id_lote = NEW.id_lote;
+END$$
+
+-- =============================================================================
+-- GATILHOS trg_cirurgia_responsavel e trg_cirurgia_participante (RD37)
+-- O responsável de uma cirurgia tem de ser veterinário; só veterinários e
+-- enfermeiros podem participar.
+-- =============================================================================
+CREATE TRIGGER trg_cirurgia_responsavel
+BEFORE INSERT ON Cirurgia
+FOR EACH ROW
+BEGIN
+  IF (SELECT funcao FROM Funcionario
+      WHERE id_funcionario = NEW.id_funcionario_resp) <> 'veterinário' THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'O responsável da cirurgia tem de ser veterinário.';
+  END IF;
+END$$
+
+CREATE TRIGGER trg_cirurgia_participante
+BEFORE INSERT ON Cirurgia_Participante
+FOR EACH ROW
+BEGIN
+  IF (SELECT funcao FROM Funcionario
+      WHERE id_funcionario = NEW.id_funcionario) NOT IN ('veterinário', 'enfermeiro') THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Só veterinários e enfermeiros participam em cirurgias.';
+  END IF;
 END$$
 
 DELIMITER ;

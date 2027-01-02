@@ -261,7 +261,7 @@ Não foram criados mais índices porque cada índice ocupa espaço e torna mais 
 \section{Implementação de Procedimentos, Funções e Gatilhos}
 \label{sec:programacao}
 
-O \estr{script} \cod{06\_programacao.sql} implementa as regras de negócio que não podem ser garantidas apenas pela estrutura das tabelas: uma função, um procedimento com uma transação e quatro gatilhos, resumidos na Tabela~\ref{tab:programacao}. Quando uma regra é violada, é lançado um erro com \cod{SIGNAL SQLSTATE '45000'} e uma mensagem que explica o problema, e a operação não é feita.
+O \estr{script} \cod{06\_programacao.sql} implementa as regras de negócio que não podem ser garantidas apenas pela estrutura das tabelas: uma função, um procedimento com uma transação e sete gatilhos, resumidos na Tabela~\ref{tab:programacao}. Quando uma regra é violada, é lançado um erro com \cod{SIGNAL SQLSTATE '45000'} e uma mensagem que explica o problema, e a operação não é feita.
 
 \begin{table}[H]
   \centering\small
@@ -276,7 +276,10 @@ O \estr{script} \cod{06\_programacao.sql} implementa as regras de negócio que n
     \cod{trg\_pagamento\_valida} & Antes de um pagamento, impede pagar faturas anuladas ou pagar mais do que o valor em dívida. & RD35\\
     \cod{trg\_pagamento\_estado} & Depois de um pagamento, atualiza o estado da fatura para \enquote{paga} ou \enquote{parcialmente paga}. & RD35\\
     \cod{trg\_internamento\_jaula} & Antes de um internamento, impede usar uma jaula que já está ocupada. & RD34\\
-    \cod{trg\_cirurgia\_lote\_stock} & Ao registar os lotes gastos numa cirurgia, verifica e desconta o \estr{stock} do lote. & RD14\\
+    \cod{trg\_cirurgia\_lote\_stock} & Ao registar os lotes gastos numa cirurgia, verifica a validade e o \estr{stock} do lote e desconta as unidades. & RD31, RD32\\
+    \cod{trg\_vacinacao\_lote} & Ao registar uma vacinação, verifica o lote, calcula a data da próxima dose e desconta o \estr{stock}. & RD31, RD32, RD33\\
+    \cod{trg\_cirurgia\_responsavel} & Antes de registar uma cirurgia, verifica se o responsável é veterinário. & RD37\\
+    \cod{trg\_cirurgia\_participante} & Antes de registar um participante numa cirurgia, verifica se é veterinário ou enfermeiro. & RD37\\
     \bottomrule
   \end{tabular}
 \end{table}
@@ -345,7 +348,7 @@ BEGIN
 END$$
 \end{lstlisting}
 
-A transação começa em \cod{START TRANSACTION} e as alterações só ficam definitivas no \cod{COMMIT} final. Se qualquer instrução falhar, seja por um erro do MySQL (por exemplo, uma prescrição repetida, que viola a chave primária) seja por um erro lançado pelo próprio procedimento (consulta inexistente ou já faturada, lote de outro medicamento ou \estr{stock} insuficiente), o \cod{EXIT HANDLER} executa \cod{ROLLBACK} e todas as alterações feitas até esse momento são desfeitas. As cláusulas \cod{FOR UPDATE} bloqueiam as linhas lidas até ao fim da transação, o que impede que dois funcionários, ao mesmo tempo, vendam as mesmas unidades de um lote ou emitam duas faturas com o mesmo número. O procedimento foi testado pedindo 999 unidades de um lote com 50: foi devolvido o erro de \estr{stock} insuficiente e o diagnóstico e a prescrição, que já tinham sido registados dentro da transação, foram desfeitos. Com uma quantidade válida, o diagnóstico, a prescrição, o desconto do \estr{stock} e a fatura ficaram todos registados.
+A transação começa em \cod{START TRANSACTION} e as alterações só ficam definitivas no \cod{COMMIT} final. Se qualquer instrução falhar, seja por um erro do MySQL (por exemplo, uma prescrição repetida, que viola a chave primária) seja por um erro lançado pelo próprio procedimento (consulta inexistente ou já faturada, lote de outro medicamento, lote fora da validade ou \estr{stock} insuficiente), o \cod{EXIT HANDLER} executa \cod{ROLLBACK} e todas as alterações feitas até esse momento são desfeitas. As cláusulas \cod{FOR UPDATE} bloqueiam as linhas lidas até ao fim da transação, o que impede que dois funcionários, ao mesmo tempo, vendam as mesmas unidades de um lote ou emitam duas faturas com o mesmo número. O procedimento foi testado pedindo 999 unidades de um lote com 50: foi devolvido o erro de \estr{stock} insuficiente e o diagnóstico e a prescrição, que já tinham sido registados dentro da transação, foram desfeitos. Com uma quantidade válida, o diagnóstico, a prescrição, o desconto do \estr{stock} e a fatura ficaram todos registados.
 
 \subsection*{Gatilhos}
 
@@ -374,4 +377,10 @@ BEGIN
 END$$
 \end{lstlisting}
 
-O gatilho \cod{trg\_internamento\_jaula} garante que uma jaula só tem um internamento ativo de cada vez (RD34): antes de registar um internamento, verifica se já existe outro na mesma jaula sem data de alta. O gatilho \cod{trg\_cirurgia\_lote\_stock} mantém o \estr{stock} atualizado quando são usados medicamentos numa cirurgia: antes de registar o gasto de um lote, verifica se há unidades suficientes e desconta-as da quantidade disponível. Todos os gatilhos foram testados: um pagamento que completava uma fatura passou o seu estado para \enquote{paga}, um pagamento superior ao valor em dívida e um internamento numa jaula ocupada foram recusados com a respetiva mensagem, e o registo de um lote numa cirurgia reduziu o \estr{stock} desse lote.
+O gatilho \cod{trg\_internamento\_jaula} garante que uma jaula só tem um internamento ativo de cada vez (RD34): antes de registar um internamento, verifica se já existe outro na mesma jaula sem data de alta. O gatilho \cod{trg\_cirurgia\_lote\_stock} mantém o \estr{stock} atualizado quando são usados medicamentos numa cirurgia: antes de registar o gasto de um lote, verifica se está dentro da validade e se tem unidades suficientes, e desconta-as da quantidade disponível.
+
+O gatilho \cod{trg\_vacinacao\_lote} é executado antes de cada vacinação. Recusa o registo se o lote não for de uma vacina, se estiver fora da validade ou se não tiver \estr{stock}. Se estiver tudo certo, calcula a data da próxima dose, somando à data da vacinação o intervalo de reforço da vacina, e desconta uma unidade do lote.
+
+Os gatilhos \cod{trg\_cirurgia\_responsavel} e \cod{trg\_cirurgia\_participante} garantem o RD37. Antes de registar uma cirurgia ou um participante, consultam a função do funcionário e recusam o registo se o responsável não for veterinário ou se o participante não for veterinário nem enfermeiro. São dois porque o responsável está na tabela \cod{Cirurgia} e os participantes na tabela \cod{Cirurgia\_Participante}.
+
+Todos os gatilhos foram testados: um pagamento que completava uma fatura passou o seu estado para \enquote{paga}, um pagamento superior ao valor em dívida e um internamento numa jaula ocupada foram recusados com a respetiva mensagem, o registo de um lote numa cirurgia reduziu o \estr{stock} desse lote, e uma vacinação ficou com a data da próxima dose preenchida e reduziu o \estr{stock} do lote, tendo sido recusada quando o lote estava fora da validade ou não era de uma vacina. Foram também recusados um enfermeiro como responsável de uma cirurgia e um rececionista como participante.

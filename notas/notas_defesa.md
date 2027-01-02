@@ -244,3 +244,21 @@ O diagrama mostra quem se liga a quem e quantos. As regras que dependem de valor
 **Que requisitos saíram e porquê?** RD16 e RM9 (encomendas a fornecedores, pedidos na Ata 5) e RD21 (acompanhamento dos internados, pedido na Ata 4). Não eram essenciais para os problemas da clínica e aumentavam o âmbito. Em vez das encomendas, cada lote indica o fornecedor (RD14). Podem ficar como trabalho futuro.
 
 **Porque é que o peso tem três casas decimais?** `DECIMAL(6,3)`, em kg, guarda até às gramas. A clínica atende aves: um canário pesa cerca de 20 g, e com duas casas não se distinguia 20 g de 24 g.
+
+## Capítulo 6: SQL
+
+**O que é o `ENGINE = InnoDB`?** O motor de armazenamento: a parte do MySQL que guarda e lê as tabelas no disco. O InnoDB é o que vem por omissão e o que garante chaves estrangeiras e transações. Sem elas, o `sp_fechar_consulta` não podia desfazer tudo quando algo falha.
+
+**E o `DEFAULT CHARACTER SET = utf8mb4` e o `COLLATE`?** O primeiro diz que caracteres se podem guardar (acentos, ç). O segundo diz como se comparam e ordenam os textos: em `utf8mb4_unicode_ci`, "ana" e "Ana" são iguais (`ci` = não distingue maiúsculas de minúsculas).
+
+**O que é um role e porque se usou?** Um conjunto de permissões com nome (T09). Dão-se uma vez ao papel e atribui-se o papel a cada funcionário. Se entrar um veterinário novo, basta uma linha.
+
+**O que é um índice e porque não há mais?** É como o índice remissivo de um livro: o MySQL vai direto às linhas em vez de ler a tabela toda (T09). Ocupa espaço e torna as inserções mais lentas, por isso só se criaram para colunas usadas nas interrogações. As PK, FK e UNIQUE já têm índice.
+
+**Porque é que o RM12 usa um intervalo de datas e não `MONTH()`?** Uma função sobre a coluna impede o uso do índice (T09).
+
+**O que faz o `FOR UPDATE`?** Bloqueia as linhas lidas até ao fim da transação, para duas pessoas não venderem as mesmas unidades de um lote nem criarem duas faturas com o mesmo número. Não aparece nos materiais da UC.
+
+**O que é o `SQL SECURITY DEFINER`?** O procedimento corre com as permissões de quem o criou. Assim, o veterinário fecha a consulta e emite a fatura sem ter acesso à tabela `Fatura`.
+
+**O que é o `ACCOUNT LOCK`?** Bloqueia uma conta sem a apagar. Usou-se na do Luís, que está inativo.
